@@ -25,6 +25,25 @@ function resolveSpec() {
   return resolve(repoRoot, 'spec', 'callbroadcast.yml');
 }
 
+// Per-product host variables. The spec carries per-path-item servers with
+// placeholders (__CB_BASE_URL__ and its conversations/messaging siblings);
+// requests resolve to the variable matching their path's server so a
+// collection honours the API's product-host routing.
+const HOST_VARS = {
+  'https://__CB_BASE_URL__': '{{baseUrl}}',
+  '__CB_BASE_URL__': '{{baseUrl}}',
+  'https://__CB_CONVERSATIONS_BASE_URL__': '{{conversationsBaseUrl}}',
+  '__CB_CONVERSATIONS_BASE_URL__': '{{conversationsBaseUrl}}',
+  'https://__CB_MESSAGING_BASE_URL__': '{{messagingBaseUrl}}',
+  '__CB_MESSAGING_BASE_URL__': '{{messagingBaseUrl}}',
+};
+
+function hostVarFor(pathItem, hostOverride, fallback = '{{baseUrl}}') {
+  const url = hostOverride || pathItem?.servers?.[0]?.url;
+  if (!url) return fallback;
+  return HOST_VARS[url.replace(/\/$/, '')] || HOST_VARS[url] || fallback;
+}
+
 const specPath = resolveSpec();
 const spec = specPath.endsWith('.json')
   ? JSON.parse(readFileSync(specPath, 'utf8'))
@@ -60,18 +79,12 @@ const FRIENDLY_NAMES = {
   'callRecordings.fetch': 'Calls · Fetch recording',
   'callRecordings.update': 'Calls · Update recording',
   'callRecordings.delete': 'Calls · Delete recording',
-  'streams.list': 'Calls · List media streams',
   'streams.create': 'Calls · Create media stream',
-  'streams.fetch': 'Calls · Fetch media stream',
-  'streams.update': 'Calls · Update media stream',
-  'siprec.list': 'Calls · List SIPREC sessions',
+  'streams.update': 'Calls · Update (stop) media stream',
   'siprec.create': 'Calls · Start SIPREC session',
-  'siprec.fetch': 'Calls · Fetch SIPREC session',
-  'siprec.update': 'Calls · Update SIPREC session',
-  'transcriptions.list': 'Calls · List transcriptions',
-  'transcriptions.create': 'Calls · Create transcription',
-  'transcriptions.fetch': 'Calls · Fetch transcription',
-  'transcriptions.update': 'Calls · Update transcription',
+  'siprec.update': 'Calls · Update (stop) SIPREC session',
+  'callTranscriptions.create': 'Calls · Create transcription',
+  'callTranscriptions.update': 'Calls · Update (stop) transcription',
   'conferences.list': 'Conferences · List',
   'conferences.fetch': 'Conferences · Fetch',
   'conferences.update': 'Conferences · Update',
@@ -80,6 +93,25 @@ const FRIENDLY_NAMES = {
   'participants.update': 'Conferences · Update participant',
   'participants.delete': 'Conferences · Kick participant',
   'conferenceRecordings.list': 'Conferences · List recordings',
+  'conferenceRecordings.create': 'Conferences · Start recording',
+  'usageRecords.list': 'Usage Records · List',
+  'usageRecords.listAllTime': 'Usage Records · AllTime',
+  'usageRecords.listDaily': 'Usage Records · Daily',
+  'usageRecords.listLastMonth': 'Usage Records · LastMonth',
+  'usageRecords.listMonthly': 'Usage Records · Monthly',
+  'usageRecords.listThisMonth': 'Usage Records · ThisMonth',
+  'usageRecords.listToday': 'Usage Records · Today',
+  'usageRecords.listYearly': 'Usage Records · Yearly',
+  'usageRecords.listYesterday': 'Usage Records · Yesterday',
+  'sip_registrations.list': 'SIP · List registered endpoints',
+  'messaging.v1.services.phoneNumbers.list': 'Messaging Service · List sender numbers',
+  'messaging.v1.services.phoneNumbers.create': 'Messaging Service · Add sender number',
+  'messaging.v1.services.phoneNumbers.fetch': 'Messaging Service · Fetch sender number',
+  'messaging.v1.services.phoneNumbers.delete': 'Messaging Service · Remove sender number',
+  'alerts.list': 'Monitor · List alerts',
+  'alerts.fetch': 'Monitor · Fetch alert',
+  'accounts.rotateKey': 'Account · Rotate API key',
+  'messages.feedback.create': 'Messages · Submit feedback',
   'queues.create': 'Queues · Create',
   'queues.list': 'Queues · List',
   'queues.fetch': 'Queues · Fetch',
@@ -184,12 +216,20 @@ const TAG_TO_FOLDER = {
   ConversationsV1ServiceConfiguration: 'Conversation Services v1',
   ConversationsV1ServiceNotification: 'Conversation Services v1',
   ConversationsV1ServiceWebhookConfiguration: 'Conversation Services v1',
+  MessagingV1Service: 'Messaging Service v1',
   AssistantsV1Assistant: 'Assistants v1',
   AssistantsV1Tool: 'Assistants v1',
   AssistantsV1Knowledge: 'Assistants v1',
   AssistantsV1Session: 'Assistants v1',
   AssistantsV1Feedback: 'Assistants v1',
   AssistantsV1Policy: 'Assistants v1',
+  Api20100401Record: 'Usage Records',
+  MonitorV1Alert: 'Monitor v1',
+  PricingV1Voice: 'Pricing',
+  PricingV1PhoneNumber: 'Pricing',
+  PricingV1Messaging: 'Pricing',
+  PricingV2Voice: 'Pricing',
+  PricingV2Trunking: 'Pricing',
   Diagnostic: 'Diagnostics',
 };
 
@@ -203,12 +243,16 @@ const FOLDER_ORDER = [
   'Recordings',
   'IncomingPhoneNumbers',
   'OutgoingCallerIds',
+  'Usage Records',
+  'Pricing',
   'SIP',
   'Routes V2',
   'Voice Admin v1',
   'Conversations v1',
   'Conversation Services v1',
+  'Messaging Service v1',
   'Assistants v1',
+  'Monitor v1',
   'Diagnostics',
 ];
 
@@ -243,6 +287,14 @@ const FOLDER_DESCRIPTIONS = {
     'conversations/v1 service-scoped mirror — every Conversations v1 resource under /v1/Services/{ChatServiceSid}/* with per-service Configuration / Notifications / Webhooks singletons and the service Binding inventory.',
   'Assistants v1':
     'AI Assistants v1 — Assistants, Tools, Knowledge (+ Status / Chunks), Sessions, Messages (send), Feedback, Policies. JSON request bodies; PUT for updates.',
+  'Messaging Service v1':
+    'messaging/v1 Messaging Service — the Service container and its sender phone-number pool. Served on the messaging host ({{messagingBaseUrl}}).',
+  'Usage Records':
+    'Usage Records — account usage totals plus the AllTime / Daily / LastMonth / Monthly / ThisMonth / Today / Yearly / Yesterday window subresources.',
+  Pricing:
+    'pricing/v1 + pricing/v2 — Voice, Phone Numbers and Messaging country rates (v1) and Voice / Trunking rates (v2).',
+  'Monitor v1':
+    'monitor/v1 Alerts — the alert log the API records for the account.',
   Diagnostics:
     'VoiceML extension endpoints — health probe and OpenAPI self-publish (no authentication required).',
 };
@@ -338,26 +390,29 @@ const BODY_TEMPLATE_OVERRIDES = {
 function requestBodyExample(operation, opId) {
   const rb = operation.requestBody;
   if (!rb?.content) return BODY_TEMPLATE_OVERRIDES[opId] || null;
-  const content =
-    rb.content['application/json'] ||
-    rb.content['application/x-www-form-urlencoded'] ||
-    Object.values(rb.content)[0];
+  // Honour the spec's declared content type: the first key wins, so
+  // form-urlencoded endpoints generate form bodies, JSON endpoints JSON.
+  const entries = Object.entries(rb.content);
+  const [contentType, content] =
+    entries.find(([ct]) => ct === 'application/x-www-form-urlencoded') ||
+    entries.find(([ct]) => ct === 'application/json') ||
+    entries[0];
   if (!content) return BODY_TEMPLATE_OVERRIDES[opId] || null;
-  if (content.example !== undefined) return content.example;
-  if (content.examples) {
-    const first = Object.values(content.examples)[0];
-    if (first?.value !== undefined) return first.value;
-  }
-  const override = BODY_TEMPLATE_OVERRIDES[opId];
-  if (override) return override;
-  return exampleFromSchema(content.schema);
+  const example =
+    content.example !== undefined
+      ? content.example
+      : content.examples
+        ? Object.values(content.examples)[0]?.value
+        : undefined;
+  const value = example !== undefined ? example : (BODY_TEMPLATE_OVERRIDES[opId] ?? exampleFromSchema(content.schema));
+  return { contentType: contentType.split(';')[0], value };
 }
 
 function pathParamValue(name) {
   return PATH_PARAM_DEFAULTS[name] || `<${name}>`;
 }
 
-function postmanUrl(pathTemplate, query) {
+function postmanUrl(pathTemplate, query, host = '{{baseUrl}}') {
   const segments = pathTemplate
     .split('/')
     .filter(Boolean)
@@ -374,8 +429,8 @@ function postmanUrl(pathTemplate, query) {
     }
   }
   return {
-    raw: `{{baseUrl}}/${segments.join('/')}${query.length ? '?' + query.map((q) => `${q.key}=${encodeURIComponent(q.value)}`).join('&') : ''}`,
-    host: ['{{baseUrl}}'],
+    raw: `${host}/${segments.join('/')}${query.length ? '?' + query.map((q) => `${q.key}=${encodeURIComponent(q.value)}`).join('&') : ''}`,
+    host: [host],
     path: segments,
     query: query.length ? query : undefined,
     variable: variable.length ? variable : undefined,
@@ -440,9 +495,14 @@ function postmanQueryFor(op) {
     }));
 }
 
-function postmanHeadersFor(op, hasBody) {
+function postmanHeadersFor(op, hasBody, contentType) {
   const out = [];
-  if (hasBody) out.push({ key: 'Content-Type', value: 'application/json' });
+  if (hasBody) {
+    out.push({
+      key: 'Content-Type',
+      value: contentType === 'application/json' ? 'application/json' : 'application/x-www-form-urlencoded',
+    });
+  }
   for (const raw of op.parameters || []) {
     const p = resolveParam(raw);
     if (p.in === 'header') {
@@ -473,15 +533,35 @@ for (const [path, item] of Object.entries(spec.paths)) {
   for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
     const op = item[method];
     if (!op) continue;
-    const tag = (op.tags && op.tags[0]) || 'Untagged';
+    const tags = op.tags || ['Untagged'];
+    const tag = tags[0];
     operations.push({
       folder: folderForTag(tag),
       tag,
+      tags,
       opId: op.operationId,
       method: method.toUpperCase(),
       path,
+      item,
       op,
     });
+    // The four shared /v1/Services ops are served by BOTH products on
+    // their own hosts; emit one request per product folder so the
+    // collection exercises both routes.
+    if (tags.includes('ConversationsV1Service') && tags.includes('MessagingV1Service')) {
+      operations.push({
+        folder: folderForTag('MessagingV1Service'),
+        tag: 'MessagingV1Service',
+        tags,
+        opId: op.operationId,
+        method: method.toUpperCase(),
+        path,
+        item,
+        op,
+        hostOverride: 'https://__CB_MESSAGING_BASE_URL__',
+      });
+      operations[operations.length - 2].hostOverride = 'https://__CB_CONVERSATIONS_BASE_URL__';
+    }
   }
 }
 
@@ -505,14 +585,28 @@ for (const name of FOLDER_ORDER) {
   });
 }
 
-for (const { folder, opId, method, path, op } of operations) {
+for (const { folder, opId, method, path, item: pathItem, op, hostOverride } of operations) {
   const folderItem = folders.get(folder);
+  const host = hostVarFor(pathItem, hostOverride);
 
   const bodyExample = ['POST', 'PUT', 'PATCH'].includes(method) ? requestBodyExample(op, opId) : null;
   const hasBody = bodyExample !== null && bodyExample !== undefined;
-  const headers = postmanHeadersFor(op, hasBody);
+  const contentType = hasBody ? bodyExample.contentType : undefined;
+  const headers = postmanHeadersFor(op, hasBody, contentType);
   const query = postmanQueryFor(op);
-  const url = postmanUrl(path, query);
+  const url = postmanUrl(path, query, host);
+
+  const formBody = (ex) =>
+    contentType === 'application/json'
+      ? { mode: 'raw', raw: JSON.stringify(ex.value, null, 2), options: { raw: { language: 'json' } } }
+      : {
+          mode: 'urlencoded',
+          urlencoded: Object.entries(ex.value || {}).map(([key, value]) => ({
+            key,
+            value: Array.isArray(value) ? value.join(', ') : String(value ?? ''),
+            type: 'text',
+          })),
+        };
 
   const item = {
     name: FRIENDLY_NAMES[opId] || `${folder} · ${opId}`,
@@ -526,11 +620,7 @@ for (const { folder, opId, method, path, op } of operations) {
   };
 
   if (hasBody) {
-    item.request.body = {
-      mode: 'raw',
-      raw: JSON.stringify(bodyExample, null, 2),
-      options: { raw: { language: 'json' } },
-    };
+    item.request.body = formBody(bodyExample);
   }
 
   if (isNoAuth(op, opId)) {
@@ -581,6 +671,8 @@ const collection = {
   item: FOLDER_ORDER.map((name) => folders.get(name)),
   variable: [
     { key: 'baseUrl', value: 'https://voiceml.voicetel.com', type: 'string' },
+    { key: 'conversationsBaseUrl', value: 'https://conversations.voicetel.com', type: 'string' },
+    { key: 'messagingBaseUrl', value: 'https://messaging.voicetel.com', type: 'string' },
     { key: 'accountSid', value: '', type: 'string' },
     { key: 'apiKey', value: '', type: 'string' },
   ],
@@ -599,6 +691,8 @@ const env = {
   name: 'VoiceML · Production',
   values: [
     { key: 'baseUrl', value: 'https://voiceml.voicetel.com', type: 'default', enabled: true },
+    { key: 'conversationsBaseUrl', value: 'https://conversations.voicetel.com', type: 'default', enabled: true },
+    { key: 'messagingBaseUrl', value: 'https://messaging.voicetel.com', type: 'default', enabled: true },
     { key: 'accountSid', value: '', type: 'default', enabled: true },
     { key: 'apiKey', value: '', type: 'secret', enabled: true },
   ],
@@ -671,9 +765,9 @@ function bruPathBlock(pathTemplate) {
   return lines.join('\n');
 }
 
-function bruUrl(pathTemplate, query) {
+function bruUrl(pathTemplate, query, host = '{{baseUrl}}') {
   const url =
-    `{{baseUrl}}/` +
+    `${host}/` +
     pathTemplate
       .split('/')
       .filter(Boolean)
@@ -690,7 +784,7 @@ function bruUrl(pathTemplate, query) {
 const folderSeqs = new Map();
 for (const name of FOLDER_ORDER) folderSeqs.set(name, 0);
 
-for (const { folder, opId, method, path, op } of operations) {
+for (const { folder, opId, method, path, item: pathItem, op, hostOverride } of operations) {
   const seq = folderSeqs.get(folder) + 1;
   folderSeqs.set(folder, seq);
 
@@ -700,9 +794,10 @@ for (const { folder, opId, method, path, op } of operations) {
 
   const bodyExample = ['POST', 'PUT', 'PATCH'].includes(method) ? requestBodyExample(op, opId) : null;
   const hasBody = bodyExample !== null && bodyExample !== undefined;
-  const headers = postmanHeadersFor(op, hasBody);
+  const contentType = hasBody ? bodyExample.contentType : undefined;
+  const headers = postmanHeadersFor(op, hasBody, contentType);
   const query = postmanQueryFor(op);
-  const url = bruUrl(path, query);
+  const url = bruUrl(path, query, hostVarFor(pathItem, hostOverride));
   const noAuth = isNoAuth(op, opId);
 
   const blocks = [];
@@ -717,12 +812,13 @@ for (const { folder, opId, method, path, op } of operations) {
     ].join('\n')
   );
 
+  const isForm = hasBody && contentType !== 'application/json';
   const methodKey = method.toLowerCase();
   blocks.push(
     [
       `${methodKey} {`,
       `  url: ${url}`,
-      `  body: ${hasBody ? 'json' : 'none'}`,
+      `  body: ${hasBody ? (isForm ? 'urlencoded' : 'json') : 'none'}`,
       `  auth: ${noAuth ? 'none' : 'inherit'}`,
       '}',
     ].join('\n')
@@ -737,8 +833,15 @@ for (const { folder, opId, method, path, op } of operations) {
   const headerBlock = bruHeaderBlock(headers);
   if (headerBlock) blocks.push(headerBlock);
 
-  if (hasBody) {
-    blocks.push(`body:json {\n${JSON.stringify(bodyExample, null, 2)}\n}`);
+  if (hasBody && isForm) {
+    const lines = ['body:form-urlencoded {'];
+    for (const [key, value] of Object.entries(bodyExample.value || {})) {
+      lines.push(`  ${key}: ${Array.isArray(value) ? value.join(', ') : String(value ?? '')}`);
+    }
+    lines.push('}');
+    blocks.push(lines.join('\n'));
+  } else if (hasBody) {
+    blocks.push(`body:json {\n${JSON.stringify(bodyExample.value, null, 2)}\n}`);
   }
 
   blocks.push(`docs {\n${descriptionFor(op, method, path, opId)}\n}`);
@@ -790,18 +893,22 @@ const collectionBru = [
   '  password: {{apiKey}}',
   '}',
   '',
-  'vars {',
-  '  baseUrl: https://voiceml.voicetel.com',
-  '}',
-  '',
-  'docs {',
-  '# VoiceML API — Bruno Collection',
-  '',
-  `Version ${spec.info.version}. Reference docs: https://voicetel.com/docs/api/v0.7/voiceml/`,
-  '',
-  'HTTP Basic Auth is wired at the collection level (username = accountSid, password = apiKey).',
-  'Diagnostic endpoints override auth to none.',
-  '}',
+'vars {',
+'  baseUrl: https://voiceml.voicetel.com',
+'  conversationsBaseUrl: https://conversations.voicetel.com',
+'  messagingBaseUrl: https://messaging.voicetel.com',
+'}',
+'',
+'docs {',
+'# VoiceML API — Bruno Collection',
+'',
+`Version ${spec.info.version}. Reference docs: https://voicetel.com/docs/api/v0.9/voiceml/`,
+'',
+'HTTP Basic Auth is wired at the collection level (username = accountSid, password = apiKey).',
+'Conversations v1 requests target {{conversationsBaseUrl}} and Messaging Service v1 requests',
+'target {{messagingBaseUrl}} — the API serves those products on their own hosts.',
+'Diagnostic endpoints override auth to none.',
+'}',
   '',
 ].join('\n');
 writeFileSync(resolve(brunoRoot, 'collection.bru'), collectionBru, 'utf8');
@@ -809,6 +916,8 @@ writeFileSync(resolve(brunoRoot, 'collection.bru'), collectionBru, 'utf8');
 const prodEnv = [
   'vars {',
   '  baseUrl: https://voiceml.voicetel.com',
+  '  conversationsBaseUrl: https://conversations.voicetel.com',
+  '  messagingBaseUrl: https://messaging.voicetel.com',
   '  accountSid: ',
   '}',
   '',

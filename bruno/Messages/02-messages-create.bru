@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -15,24 +15,23 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "To": "",
-  "From": "",
-  "Body": "",
-  "MessagingServiceSid": "",
-  "StatusCallback": ""
-}
+body:form-urlencoded {
+  To: 
+  From: 
+  Body: 
+  MessagingServiceSid: 
+  StatusCallback: 
 }
 
 docs {
 **Send an SMS or MMS**
 Sends `Body` to `To` via the configured SMS provider. When one
 or more `MediaUrl` values are supplied the message is an MMS,
-dispatched through the tenant's configured MMS provider (#473)
+dispatched through the tenant's configured MMS provider
 and `Body` becomes optional. When the provider is not configured
 the row is still persisted with status=failed and
 error_code=21609 so the integrator can introspect the rejection

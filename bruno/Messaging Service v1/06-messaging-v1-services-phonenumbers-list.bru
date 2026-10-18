@@ -1,0 +1,33 @@
+meta {
+  name: Messaging Service · List sender numbers
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{messagingBaseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers
+  body: none
+  auth: inherit
+}
+
+params:path {
+  ChatServiceSid: <ChatServiceSid>
+}
+
+query {
+  ~Page: 
+  ~PageSize: 
+}
+
+docs {
+**List the numbers in a Messaging Service's sender pool**
+Single-page list: every row is returned in one response and
+`meta.next_page_url` is always `null`. `PageSize` is accepted
+for compatibility and echoed in `meta.page_size` but does not
+limit the result.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `messaging.v1.services.phoneNumbers.list`
+}

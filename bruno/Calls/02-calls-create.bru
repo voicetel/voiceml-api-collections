@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -15,21 +15,20 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "To": "",
-  "From": "",
-  "Method": "POST",
-  "FallbackMethod": "POST",
-  "StatusCallbackMethod": "POST",
-  "AsyncAmdStatusCallbackMethod": "POST",
-  "Record": false,
-  "RecordingStatusCallbackMethod": "POST",
-  "Timeout": 60
-}
+body:form-urlencoded {
+  To: 
+  From: 
+  Method: POST
+  FallbackMethod: POST
+  StatusCallbackMethod: POST
+  AsyncAmdStatusCallbackMethod: POST
+  Record: false
+  RecordingStatusCallbackMethod: POST
+  Timeout: 60
 }
 
 docs {

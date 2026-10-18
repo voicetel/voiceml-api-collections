@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/Auth/Calls/IpAccessControlListMappings.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -16,13 +16,12 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "IpAccessControlListSid": ""
-}
+body:form-urlencoded {
+  IpAccessControlListSid: 
 }
 
 docs {

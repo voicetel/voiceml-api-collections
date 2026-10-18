@@ -1,0 +1,23 @@
+meta {
+  name: Pricing pricing.v2.voice.countries.fetch
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/v2/Voice/Countries/:IsoCountry
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IsoCountry: <IsoCountry>
+}
+
+docs {
+**Fetch Voice pricing for one country (v2)**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v2.voice.countries.fetch`
+}

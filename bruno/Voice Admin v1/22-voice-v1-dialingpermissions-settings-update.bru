@@ -6,16 +6,15 @@ meta {
 
 post {
   url: {{baseUrl}}/v1/Settings
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
 }
 
-body:json {
-{}
+body:form-urlencoded {
 }
 
 docs {

@@ -1,0 +1,37 @@
+meta {
+  name: Messaging Service · Add sender number
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{messagingBaseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  ChatServiceSid: <ChatServiceSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  PhoneNumberSid: 
+}
+
+docs {
+**Add a phone number to a Messaging Service's sender pool**
+Adds an account-owned IncomingPhoneNumber (by PN sid) to the
+service's pool. A number belongs to at most one service:
+re-adding it to the same service is 409/21710, adding it under
+another service is 409/21712. VoiceML answers 200 OK with the
+pool member.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `messaging.v1.services.phoneNumbers.create`
+}

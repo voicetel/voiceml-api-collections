@@ -1,0 +1,23 @@
+meta {
+  name: Pricing pricing.v2.trunking.numbers.fetch
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/v2/Trunking/Numbers/:DestinationNumber
+  body: none
+  auth: inherit
+}
+
+params:path {
+  DestinationNumber: <DestinationNumber>
+}
+
+docs {
+**Fetch Trunking pricing for one destination number**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v2.trunking.numbers.fetch`
+}

@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/v1/Services
+  url: {{conversationsBaseUrl}}/v1/Services
   body: none
   auth: inherit
 }
@@ -15,7 +15,18 @@ query {
 }
 
 docs {
-**List Conversation Services**
+**List Conversation Services or Messaging Services**
+Shared path (see ServicesSharedListResponse). The lowercased
+HTTP Host value containing `messaging` selects Messaging
+Services (normally messaging.voicetel.com); otherwise it selects
+Conversation Services (normally conversations.voicetel.com,
+also voiceml.voicetel.com). Matching is by substring, not exact
+hostname; the service SID does not select the product.
+Single-page list: every row is returned in one response and
+`meta.next_page_url` is always `null`. `PageSize` is accepted
+for compatibility and echoed in `meta.page_size` but does not
+limit the result.
+
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 

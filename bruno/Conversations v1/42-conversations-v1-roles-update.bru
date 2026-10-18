@@ -5,8 +5,8 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/v1/Roles/:Sid
-  body: json
+  url: {{conversationsBaseUrl}}/v1/Roles/:Sid
+  body: urlencoded
   auth: inherit
 }
 
@@ -15,15 +15,11 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
 }
 
-body:json {
-{
-  "Permission": [
-    ""
-  ]
-}
+body:form-urlencoded {
+  Permission: 
 }
 
 docs {

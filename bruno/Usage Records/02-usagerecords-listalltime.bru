@@ -1,0 +1,34 @@
+meta {
+  name: Usage Records · AllTime
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Usage/Records/AllTime.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+}
+
+query {
+  ~Category: 
+  ~StartDate: 
+  ~EndDate: 
+  ~IncludeSubaccounts: 
+  ~Page: 
+  ~PageSize: 
+  ~PageToken: 
+}
+
+docs {
+**List Usage Records, one per category, all-time**
+Same as the root /Usage/Records list: one record per category over the [account-creation, today] window, clamped by StartDate/EndDate.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `usageRecords.listAllTime`
+}

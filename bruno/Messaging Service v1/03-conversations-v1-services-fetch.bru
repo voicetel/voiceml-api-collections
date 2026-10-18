@@ -1,0 +1,29 @@
+meta {
+  name: Messaging Service v1 conversations.v1.services.fetch
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{messagingBaseUrl}}/v1/Services/:ChatServiceSid
+  body: none
+  auth: inherit
+}
+
+params:path {
+  ChatServiceSid: <ChatServiceSid>
+}
+
+docs {
+**Fetch a Conversation Service or a Messaging Service**
+The lowercased HTTP Host value containing `messaging` selects
+Messaging Service (normally messaging.voicetel.com); otherwise
+it selects Conversation Service (normally conversations.voicetel.com,
+also voiceml.voicetel.com). Matching is by substring, not exact
+hostname; the service SID does not select the product.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.services.fetch`
+}

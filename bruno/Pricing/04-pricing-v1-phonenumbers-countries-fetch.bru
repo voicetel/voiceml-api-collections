@@ -1,0 +1,23 @@
+meta {
+  name: Pricing pricing.v1.phoneNumbers.countries.fetch
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/v1/PhoneNumbers/Countries/:IsoCountry
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IsoCountry: <IsoCountry>
+}
+
+docs {
+**Fetch PhoneNumbers (DID rental) pricing for one country**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v1.phoneNumbers.countries.fetch`
+}

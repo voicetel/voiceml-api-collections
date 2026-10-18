@@ -1,0 +1,27 @@
+meta {
+  name: Pricing pricing.v1.messaging.countries.fetch
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/Messaging/Countries/:IsoCountry
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IsoCountry: <IsoCountry>
+}
+
+docs {
+**Fetch Messaging pricing for one country**
+SMS pricing only — Twilio's real Messaging Pricing schema has no
+distinct MMS field; MMS pricing is not exposed via this endpoint,
+same scope as Twilio's own API.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v1.messaging.countries.fetch`
+}

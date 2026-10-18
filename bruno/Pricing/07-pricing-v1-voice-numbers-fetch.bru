@@ -1,0 +1,23 @@
+meta {
+  name: Pricing pricing.v1.voice.numbers.fetch
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/v1/Voice/Numbers/:Number
+  body: none
+  auth: inherit
+}
+
+params:path {
+  Number: <Number>
+}
+
+docs {
+**Fetch Voice pricing for one destination number**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v1.voice.numbers.fetch`
+}

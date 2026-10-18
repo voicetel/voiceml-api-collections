@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/Recordings/:Sid.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -17,21 +17,25 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "Status": "stopped"
-}
+body:form-urlencoded {
+  Status: stopped
 }
 
 docs {
 **Update a mid-call recording's status**
 Applies stop / pause / resume on the live recording.
-All three transitions return 200 + the post-mutation
-Recording resource. Tenant-scoped: a RecordingSid that
-belongs to a different account returns 404 without leaking
+All three transitions return 200 + the Recording resource
+reporting the status moved to (`stopped`, `paused`,
+`in-progress`); `duration` is null except on a stop, which
+reports the recorded length. A recording no longer running is
+refused with 400 / 21220. `Twilio.CURRENT` in place of the sid
+names the call's one active recording (400 / 21220 when none,
+400 / 16108 when more than one). Tenant-scoped: a RecordingSid
+that belongs to a different account returns 404 without leaking
 existence.
 
 

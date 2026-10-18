@@ -9,13 +9,17 @@ auth:basic {
 
 vars {
   baseUrl: https://voiceml.voicetel.com
+  conversationsBaseUrl: https://conversations.voicetel.com
+  messagingBaseUrl: https://messaging.voicetel.com
 }
 
 docs {
 # VoiceML API — Bruno Collection
 
-Version 0.9.1. Reference docs: https://voicetel.com/docs/api/v0.7/voiceml/
+Version 0.9.2. Reference docs: https://voicetel.com/docs/api/v0.9/voiceml/
 
 HTTP Basic Auth is wired at the collection level (username = accountSid, password = apiKey).
+Conversations v1 requests target {{conversationsBaseUrl}} and Messaging Service v1 requests
+target {{messagingBaseUrl}} — the API serves those products on their own hosts.
 Diagnostic endpoints override auth to none.
 }

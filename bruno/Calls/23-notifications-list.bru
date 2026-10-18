@@ -1,0 +1,37 @@
+meta {
+  name: Calls notifications.list
+  type: http
+  seq: 23
+}
+
+get {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Notifications.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+}
+
+query {
+  ~Page: 
+  ~PageSize: 
+  ~PageToken: 
+  ~MessageDate: 
+  ~MessageDate<: 
+  ~MessageDate>: 
+  ~Log: 
+}
+
+docs {
+**List account notifications**
+Account-wide notification log. Real eventlog-backed resource
+(see callNotifications.list); this is the account-scoped view
+across all calls.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `notifications.list`
+}

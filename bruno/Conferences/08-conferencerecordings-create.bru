@@ -1,12 +1,12 @@
 meta {
-  name: Conferences conferenceRecordings.create
+  name: Conferences · Start recording
   type: http
   seq: 8
 }
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Conferences/:ConferenceSid/Recordings.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -16,13 +16,12 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "RecordingStatusCallbackMethod": "POST"
-}
+body:form-urlencoded {
+  RecordingStatusCallbackMethod: POST
 }
 
 docs {

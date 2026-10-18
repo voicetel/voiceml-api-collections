@@ -1,0 +1,26 @@
+meta {
+  name: Pricing pricing.v2.trunking.countries.fetch
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/v2/Trunking/Countries/:IsoCountry
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IsoCountry: <IsoCountry>
+}
+
+docs {
+**Fetch Trunking pricing for one country**
+VoiceML bills trunking identically to voice (same underlying
+rate); exposed as its own resource for Twilio-compatible clients.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v2.trunking.countries.fetch`
+}

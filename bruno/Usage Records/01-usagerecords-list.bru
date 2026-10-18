@@ -1,0 +1,40 @@
+meta {
+  name: Usage Records · List
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Usage/Records.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+}
+
+query {
+  ~Category: 
+  ~StartDate: 
+  ~EndDate: 
+  ~IncludeSubaccounts: 
+  ~Page: 
+  ~PageSize: 
+  ~PageToken: 
+}
+
+docs {
+**List Usage Records (all-time window by default)**
+One UsageRecord per usage category over the requested window.
+`StartDate`/`EndDate` are inclusive YYYY-MM-DD dates in GMT, or
+offsets such as `-30days` (resolved against the end bound) /
+`+30days` (resolved against the start bound). The window clamps
+to the account's creation day; an empty window is a 404. This is
+the same resource as `/Usage/Records/AllTime.json`.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `usageRecords.list`
+}

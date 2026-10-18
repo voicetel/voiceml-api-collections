@@ -1,0 +1,33 @@
+meta {
+  name: Messaging Service v1 messaging.v1.services.update
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/v1/Services/:ChatServiceSid
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  ChatServiceSid: <ChatServiceSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Update a Messaging Service**
+Unique to Messaging Service — Conversation Service has no update
+verb, so this method has no path collision.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `messaging.v1.services.update`
+}

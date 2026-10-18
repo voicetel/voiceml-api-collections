@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Conferences/:Sid.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -16,13 +16,12 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "Status": "completed"
-}
+body:form-urlencoded {
+  Status: completed
 }
 
 docs {

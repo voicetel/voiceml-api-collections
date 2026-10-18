@@ -1,0 +1,37 @@
+meta {
+  name: Calls · Start SIPREC session
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/Siprec.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  CallSid: <CallSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
+}
+
+body:form-urlencoded {
+  StatusCallbackMethod: POST
+}
+
+docs {
+**Start a SIPREC session on the call (REST equivalent of `<Start><Siprec>`)**
+Starts a SIPREC mirror against the configured connector
+profile on the live call leg. Returns the new Siprec
+resource with an SR-prefixed sid.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `siprec.create`
+}

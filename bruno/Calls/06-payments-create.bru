@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/Payments.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -16,30 +16,29 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "IdempotencyKey": "",
-  "StatusCallback": "",
-  "BankAccountType": "",
-  "ChargeAmount": "",
-  "Currency": "USD",
-  "Description": "",
-  "Input": "dtmf",
-  "MinPostalCodeLength": 0,
-  "Parameter": "",
-  "PaymentConnector": "Default",
-  "PaymentMethod": "",
-  "PostalCode": true,
-  "SecurityCode": true,
-  "Timeout": 5,
-  "TokenType": "one-time",
-  "ValidCardTypes": "",
-  "RequireMatchingInputs": "",
-  "Confirmation": false
-}
+body:form-urlencoded {
+  IdempotencyKey: 
+  StatusCallback: 
+  BankAccountType: 
+  ChargeAmount: 
+  Currency: USD
+  Description: 
+  Input: dtmf
+  MinPostalCodeLength: 0
+  Parameter: 
+  PaymentConnector: Default
+  PaymentMethod: 
+  PostalCode: true
+  SecurityCode: true
+  Timeout: 5
+  TokenType: one-time
+  ValidCardTypes: 
+  RequireMatchingInputs: 
+  Confirmation: false
 }
 
 docs {

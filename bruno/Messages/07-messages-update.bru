@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages/:Sid.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -16,14 +16,13 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "Body": "",
-  "Status": "canceled"
-}
+body:form-urlencoded {
+  Body: 
+  Status: canceled
 }
 
 docs {

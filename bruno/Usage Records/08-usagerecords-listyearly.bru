@@ -1,0 +1,34 @@
+meta {
+  name: Usage Records · Yearly
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Usage/Records/Yearly.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+}
+
+query {
+  ~Category: 
+  ~StartDate: 
+  ~EndDate: 
+  ~IncludeSubaccounts: 
+  ~Page: 
+  ~PageSize: 
+  ~PageToken: 
+}
+
+docs {
+**List Usage Records per year**
+One record per category per year in the window, newest year first; partial years clamp to the window.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `usageRecords.listYearly`
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Messaging Service · Fetch sender number
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{messagingBaseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers/:Sid
+  body: none
+  auth: inherit
+}
+
+params:path {
+  ChatServiceSid: <ChatServiceSid>
+  Sid: <Sid>
+}
+
+docs {
+**Fetch one pool entry**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `messaging.v1.services.phoneNumbers.fetch`
+}

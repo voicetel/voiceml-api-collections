@@ -1,0 +1,28 @@
+meta {
+  name: Pricing pricing.v1.phoneNumbers.countries.list
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/PhoneNumbers/Countries
+  body: none
+  auth: inherit
+}
+
+query {
+  ~PageSize: 
+}
+
+docs {
+**List PhoneNumbers pricing countries**
+Single-page list: every row is returned in one response and
+`meta.next_page_url` is always `null`. `PageSize` is accepted
+for compatibility and echoed in `meta.page_size` but does not
+limit the result.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v1.phoneNumbers.countries.list`
+}

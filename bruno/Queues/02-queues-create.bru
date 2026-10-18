@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Queues.json
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -15,14 +15,13 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
 }
 
-body:json {
-{
-  "FriendlyName": "",
-  "MaxSize": 0
-}
+body:form-urlencoded {
+  FriendlyName: 
+  MaxSize: 0
 }
 
 docs {

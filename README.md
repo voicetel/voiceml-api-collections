@@ -1,8 +1,8 @@
 # VoiceML API Collections
 
-Official **Postman** and **Bruno** collections for the [VoiceML REST API](https://voicetel.com/docs/api/v0.8/voiceml/) — Twilio-compatible voice, SMS, and AMD, every endpoint pre-wired with HTTP Basic Auth.
+Official **Postman** and **Bruno** collections for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible voice, SMS, and AMD, every endpoint pre-wired with HTTP Basic Auth.
 
-![Version](https://img.shields.io/badge/version-0.7.0-blue)
+![Version](https://img.shields.io/badge/version-0.9.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Postman](https://img.shields.io/badge/Postman-Collection_v2.1-orange)
 ![Bruno](https://img.shields.io/badge/Bruno-supported-purple)
@@ -32,19 +32,46 @@ Official **Postman** and **Bruno** collections for the [VoiceML REST API](https:
 | `scripts/build.mjs` | Regenerates both collections from the spec. |
 | `scripts/validate.mjs` | Asserts every `operationId` in the spec is represented in both collections. |
 
-All **128 operations** across **9 resource families** are covered:
+All **333 operations** across **20 resource families** are covered — the full
+OpenAPI surface, validated on every build:
 
-| Family | Endpoints | Highlights |
-|--------|-----------|------------|
-| **Calls** | 30 | Originate, update, terminate, recordings, streams, SIPREC, transcriptions, events, notifications, `<Pay>` sessions. |
-| **Conferences** | 12 | List, fetch, update, participants, conference recordings. |
-| **Messages** | 5 | Send SMS, list, fetch, redact / cancel, delete. |
-| **Queues** | 10 | Queue CRUD, peek/dequeue members. |
-| **Applications** | 5 | TwiML Application CRUD. |
-| **Recordings** | 4 | Account-scoped catalog, WAV download. |
-| **IncomingPhoneNumbers** | 11 | Tenant self-serve DID management (Local / Mobile / TollFree variants). |
-| **SIP** | 47 | SIP Trunking: Domains, CredentialLists, IpAccessControlLists, Domain Auth Mappings (calls + registrations), Inbound Processing Region (routes/v2). |
-| **Diagnostics** | 4 | Health probe, OpenAPI self-publish (no auth). |
+| Family | Highlights |
+|--------|------------|
+| **Calls** | Originate, update, terminate, recordings (start/update), streams / SIPREC / transcriptions (start/stop — the list/fetch GETs were removed from the API), events, notifications, `<Pay>` sessions. |
+| **Conferences** | List, fetch, update, participants, conference recordings (incl. start). |
+| **Messages** | Send SMS/MMS, list, fetch, redact / cancel, delete, media, feedback. |
+| **Queues** | Queue CRUD, peek/dequeue members. |
+| **Applications** | TwiML Application CRUD. |
+| **Recordings** | Account catalog, WAV download, recording transcriptions. |
+| **IncomingPhoneNumbers** | Tenant self-serve DID management (Local / Mobile / TollFree variants). |
+| **OutgoingCallerIds** | Verified caller-ID CRUD + validation requests. |
+| **Usage Records** | Account usage totals + 8 window subresources. |
+| **Pricing** | v1 Voice / Phone Numbers / Messaging + v2 Voice / Trunking country rates. |
+| **SIP** | Domains, CredentialLists, IpAccessControlLists, auth mappings, registered endpoints. |
+| **Routes V2** | Inbound Processing Region for SIP Domains and Phone Numbers. |
+| **Voice Admin v1** | BYOC trunks, connection policies, IP records, source IP mappings. |
+| **Conversations v1** | Account-level Conversations surface — on `{{conversationsBaseUrl}}`. |
+| **Conversation Services v1** | Service-scoped Conversations mirror — on `{{conversationsBaseUrl}}`. |
+| **Messaging Service v1** | Messaging Service + sender phone-number pool — on `{{messagingBaseUrl}}`. |
+| **Assistants v1** | AI Assistants, Tools, Knowledge, Sessions, Feedback (JSON bodies). |
+| **Monitor v1** | Alert log. |
+| **Account** | Fetch/update, balance, key rotation. |
+| **Diagnostics** | Health probe, OpenAPI self-publish (no auth). |
+
+### Product hosts
+
+The API serves Conversations and Messaging Service on their own hosts. The
+collections carry three base-URL variables and every request targets the right
+one automatically:
+
+| Variable | Value |
+|----------|-------|
+| `{{baseUrl}}` | `https://voiceml.voicetel.com` |
+| `{{conversationsBaseUrl}}` | `https://conversations.voicetel.com` |
+| `{{messagingBaseUrl}}` | `https://messaging.voicetel.com` |
+
+The four shared `/v1/Services` operations exist on both product hosts, so they
+appear once per product folder.
 
 ## Importing to Postman
 
@@ -109,7 +136,7 @@ node scripts/build.mjs
 
 ## API Documentation
 
-- **Reference docs:** [voicetel.com/docs/api/v0.8/voiceml/](https://voicetel.com/docs/api/v0.8/voiceml/)
+- **Reference docs:** [voicetel.com/docs/api/v0.9/voiceml/](https://voicetel.com/docs/api/v0.9/voiceml/)
 - **TwiML validator:** [voicetel.com/voiceml/validator/](https://voicetel.com/voiceml/validator/)
 - **SDK catalogue:** [voicetel.com/docs/voiceml-sdks/](https://voicetel.com/docs/voiceml-sdks/)
 - **Source OpenAPI spec:** [`spec/callbroadcast.yml`](spec/callbroadcast.yml)

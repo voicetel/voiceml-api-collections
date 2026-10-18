@@ -1,0 +1,28 @@
+meta {
+  name: Pricing pricing.v2.voice.countries.list
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/v2/Voice/Countries
+  body: none
+  auth: inherit
+}
+
+query {
+  ~PageSize: 
+}
+
+docs {
+**List Voice pricing countries (v2)**
+Single-page list: every row is returned in one response and
+`meta.next_page_url` is always `null`. `PageSize` is accepted
+for compatibility and echoed in `meta.page_size` but does not
+limit the result.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `pricing.v2.voice.countries.list`
+}

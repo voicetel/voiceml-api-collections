@@ -5,19 +5,17 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/v1/Users
-  body: json
+  url: {{conversationsBaseUrl}}/v1/Users
+  body: urlencoded
   auth: inherit
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
 }
 
-body:json {
-{
-  "Identity": ""
-}
+body:form-urlencoded {
+  Identity: 
 }
 
 docs {

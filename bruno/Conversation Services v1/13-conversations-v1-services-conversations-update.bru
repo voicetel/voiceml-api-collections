@@ -5,8 +5,8 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid
-  body: json
+  url: {{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid
+  body: urlencoded
   auth: inherit
 }
 
@@ -16,11 +16,10 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
 }
 
-body:json {
-{}
+body:form-urlencoded {
 }
 
 docs {

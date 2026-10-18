@@ -1,0 +1,38 @@
+meta {
+  name: Calls · Create media stream
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/Streams.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  CallSid: <CallSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
+}
+
+body:form-urlencoded {
+  Url: 
+  StatusCallbackMethod: POST
+}
+
+docs {
+**Start a media stream on the call (REST equivalent of `<Connect><Stream>`/`<Start><Stream>`)**
+Starts a media fork on the live call leg. Equivalent to
+`<Connect><Stream>` / `<Start><Stream>` in TwiML. Returns
+the new Stream resource with an MZ-prefixed sid.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `streams.create`
+}

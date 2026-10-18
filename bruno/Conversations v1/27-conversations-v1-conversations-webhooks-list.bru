@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/v1/Conversations/:ConversationSid/Webhooks
+  url: {{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Webhooks
   body: none
   auth: inherit
 }
@@ -20,6 +20,11 @@ query {
 
 docs {
 **List Conversation Scoped Webhooks**
+Single-page list: every row is returned in one response and
+`meta.next_page_url` is always `null`. `PageSize` is accepted
+for compatibility and echoed in `meta.page_size` but does not
+limit the result.
+
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 

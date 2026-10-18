@@ -26,14 +26,12 @@ query {
 }
 
 docs {
-**List per-call notifications (compat stub)**
-Twilio's per-call alert log. VoiceML doesn't track
-notifications as a separate stream — relevant operator-side
-events flow through metrics + structured logs. This
-endpoint is mounted as a stub so SDK helpers don't 404;
-the response is always an empty list. Page/PageSize and Log
-are accepted for SDK ergonomics but have no effect on an
-empty list.
+**List per-call notifications**
+Twilio's per-call alert log. Real eventlog-backed resource:
+rows are emitted whenever the TwiML document fetch or parse
+fails (`recordTwiMLNotification`), using Twilio's own
+error-dictionary codes (11200 HTTP retrieval failure, 12100
+document parse failure).
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

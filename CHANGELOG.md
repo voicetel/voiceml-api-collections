@@ -1,0 +1,27 @@
+# Changelog
+
+## [Unreleased]
+
+### Added
+- Regenerated against the current spec (333 operations, spec v0.9.2 at
+  HEAD): Usage Records (+8 windows), Pricing v1/v2, SIP Registrations,
+  Messaging Service sender phone numbers, Monitor Alerts, Message
+  Feedback, key rotation, conference recording start, Accounts
+  fetch/update, Balance, OutgoingCallerIds, Message Media, Exports,
+  account and recording Transcriptions, and the openapi.yaml/yml
+  diagnostics.
+- **Per-product host routing**: `{{conversationsBaseUrl}}` /
+  `{{messagingBaseUrl}}` variables in Postman and Bruno; Conversations
+  v1 and Messaging Service v1 requests target their own hosts, and the
+  four shared `/v1/Services` operations appear once per product folder.
+- `Idempotency-Key` header (documented on 2010 POSTs) is pre-wired and
+  disabled by default on create requests.
+
+### Fixed
+- Request bodies now honour the spec's declared content type: 103
+  form-urlencoded bodies were previously sent as JSON. Assistants v1
+  ops keep JSON bodies.
+- The stale v0.9.1 / 307-operation vendored spec is replaced by the
+  current 333-operation spec; the build gate maps the new resource
+  families (Usage Records, Pricing, Messaging Service, Monitor).
+- Docs links updated to /docs/api/v0.9/voiceml/.

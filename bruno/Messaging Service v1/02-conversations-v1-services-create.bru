@@ -1,0 +1,42 @@
+meta {
+  name: Messaging Service v1 conversations.v1.services.create
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{messagingBaseUrl}}/v1/Services
+  body: urlencoded
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  FriendlyName: 
+}
+
+docs {
+**Create a Conversation Service or a Messaging Service**
+Shared path (see ServicesSharedResponse): the same method+path
+serves two different resources depending on the product host.
+Send the request to the conversations host
+(`conversations.` subdomain of the API base domain, e.g.
+conversations.voicetel.com) to create a Conversation Service, or
+to the messaging host (`messaging.` subdomain, e.g.
+messaging.voicetel.com) to create a Messaging Service. Dispatch
+rule: the server lowercases the HTTP Host value and checks
+whether it contains `messaging` anywhere, including a port if
+present. A match selects Messaging Service; otherwise —
+including conversations.voicetel.com and voiceml.voicetel.com —
+it selects Conversation Service. This is a substring check,
+not exact hostname matching. The response sid prefix
+(IS vs MG) identifies which resource was returned.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.services.create`
+}

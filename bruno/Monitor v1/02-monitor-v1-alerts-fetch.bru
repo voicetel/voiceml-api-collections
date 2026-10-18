@@ -1,0 +1,27 @@
+meta {
+  name: Monitor v1 monitor.v1.alerts.fetch
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/Alerts/:Sid
+  body: none
+  auth: inherit
+}
+
+params:path {
+  Sid: <Sid>
+}
+
+docs {
+**Fetch one alert, with request/response detail**
+Fetches a single Alert. When the underlying event stored
+request/response detail, it is rendered on the response;
+otherwise those fields are omitted.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `monitor.v1.alerts.fetch`
+}

@@ -6,7 +6,7 @@ meta {
 
 post {
   url: {{baseUrl}}/v1/ConnectionPolicies/:ConnectionPolicySid/Targets/:Sid
-  body: json
+  body: urlencoded
   auth: inherit
 }
 
@@ -16,11 +16,10 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
 }
 
-body:json {
-{}
+body:form-urlencoded {
 }
 
 docs {

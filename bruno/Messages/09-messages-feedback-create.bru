@@ -1,0 +1,36 @@
+meta {
+  name: Messages · Submit feedback
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages/:Sid/Feedback.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  Sid: <Sid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Submit delivery feedback for a Message**
+Accepts a delivery-quality report for an outbound message and
+echoes it back as the Feedback resource, so SDK feedback flows
+complete against the documented `subresource_uris` link.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `messages.feedback.create`
+}

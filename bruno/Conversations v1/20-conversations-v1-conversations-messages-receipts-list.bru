@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/Receipts
+  url: {{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/Receipts
   body: none
   auth: inherit
 }
@@ -21,7 +21,12 @@ query {
 
 docs {
 **List Message Receipts**
-Paginated list of the message's per-channel delivery receipts (read-only).
+List of the message's per-channel delivery receipts (read-only).
+Single-page list: every row is returned in one response and
+`meta.next_page_url` is always `null`. `PageSize` is accepted
+for compatibility and echoed in `meta.page_size` but does not
+limit the result.
+
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 

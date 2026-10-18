@@ -5,8 +5,8 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/v1/Users/:Sid
-  body: json
+  url: {{conversationsBaseUrl}}/v1/Users/:Sid
+  body: urlencoded
   auth: inherit
 }
 
@@ -15,11 +15,10 @@ params:path {
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
 }
 
-body:json {
-{}
+body:form-urlencoded {
 }
 
 docs {

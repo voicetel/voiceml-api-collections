@@ -5,23 +5,19 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/v1/Roles
-  body: json
+  url: {{conversationsBaseUrl}}/v1/Roles
+  body: urlencoded
   auth: inherit
 }
 
 headers {
-  Content-Type: application/json
+  Content-Type: application/x-www-form-urlencoded
 }
 
-body:json {
-{
-  "FriendlyName": "",
-  "Type": "conversation",
-  "Permission": [
-    ""
-  ]
-}
+body:form-urlencoded {
+  FriendlyName: 
+  Type: conversation
+  Permission: 
 }
 
 docs {
