@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.3] - 2026-10-18
 
 ### Added
 - Regenerated against the current spec (333 operations, spec v0.9.2 at
