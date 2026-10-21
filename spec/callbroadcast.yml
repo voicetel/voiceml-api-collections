@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.2"
+  version: "0.9.3"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -4388,6 +4388,10 @@ paths:
               properties:
                 PhoneNumber:  { type: string, format: phone-number }
                 FriendlyName: { type: string }
+                CallDelay: { type: integer, minimum: 0, maximum: 60, description: "Seconds to wait before placing the verification call." }
+                Extension: { type: string, description: "DTMF extension dialed after the verification call connects." }
+                StatusCallback: { type: string, format: uri, description: "Fires at the end of the verification call with VerificationStatus (success|failed) and OutgoingCallerIdSid on success." }
+                StatusCallbackMethod: { type: string, enum: [GET, POST] }
       responses:
         '200':
           description: ValidationRequest resource.
@@ -7315,6 +7319,9 @@ paths:
                 SmsFallbackUrl:      { type: string, format: uri, description: "Called when requesting/executing the TwiML at SmsUrl fails." }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
                 SmsApplicationSid:        { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose `sms_*` fields supply the inbound-SMS webhook config; when set, they win over the number's own Sms fields." }
+                VoiceApplicationSid:      { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose voice config wins outright over the number's own Voice* fields." }
+                StatusCallback:           { type: string, format: uri, description: "Number-level lifecycle webhook for inbound calls to this DID; the session default fires the completed event." }
+                StatusCallbackMethod:     { type: string, enum: [GET, POST] }
           application/json:
             schema:
               type: object
@@ -7330,6 +7337,9 @@ paths:
                 SmsFallbackUrl:      { type: string, format: uri }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
                 SmsApplicationSid:        { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                VoiceApplicationSid:      { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                StatusCallback:           { type: string, format: uri }
+                StatusCallbackMethod:     { type: string, enum: [GET, POST] }
       responses:
         '201':
           description: Newly assigned DID.
@@ -7700,6 +7710,9 @@ paths:
                 SmsFallbackUrl:      { type: string, format: uri, description: "Called when requesting/executing the TwiML at SmsUrl fails." }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
                 SmsApplicationSid:        { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose `sms_*` fields supply the inbound-SMS webhook config; when set, they win over the number's own Sms fields." }
+                VoiceApplicationSid:      { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose voice config wins outright over the number's own Voice* fields." }
+                StatusCallback:           { type: string, format: uri, description: "Number-level lifecycle webhook for inbound calls to this DID; the session default fires the completed event." }
+                StatusCallbackMethod:     { type: string, enum: [GET, POST] }
           application/json:
             schema:
               type: object
@@ -7713,6 +7726,9 @@ paths:
                 SmsFallbackUrl:      { type: string, format: uri }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
                 SmsApplicationSid:        { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                VoiceApplicationSid:      { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                StatusCallback:           { type: string, format: uri }
+                StatusCallbackMethod:     { type: string, enum: [GET, POST] }
       responses:
         '200':
           description: Incoming phone number (post-mutation state).
