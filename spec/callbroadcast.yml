@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.3"
+  version: "0.9.4"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -2233,6 +2233,9 @@ components:
           minimum: 1
           default: 60
           description: "Originate timeout (seconds)."
+        TimeLimit:
+          type: integer
+          description: "Max call duration in seconds. An explicit `0` or a value above `14400` is rejected (error 13216); a negative value disables the limit. Omitted, the 4-hour default cap applies."
         SendDigits:
           type: string
           description: "DTMF burst played after answer — charset `0-9*#wW` (`w`=500ms, `W`=1s pause). Wired into the originate."
@@ -3886,6 +3889,9 @@ paths:
                   type: array
                   items: { type: string, enum: [initiated, ringing, answered, completed] }
                   description: "Lifecycle events to report. Repeated keys carry one value each; a single space-separated value is also accepted. Default `completed`."
+                ConferenceStatusCallback: { type: string, format: uri, description: "Participant's conference lifecycle webhook." }
+                ConferenceStatusCallbackMethod: { type: string, enum: [GET, POST], default: POST }
+                ConferenceStatusCallbackEvent: { type: string, default: "start end", description: "Space- or comma-separated conference event filter." }
       responses:
         '201':
           description: Participant resource (queued while dialing).
@@ -4261,6 +4267,11 @@ paths:
                   description: "Application-level default event mask for calls created without their own. Repeated keys carry one value each; a single space- or comma-separated value is also accepted."
                 MessageStatusCallback:  { type: string, format: uri, description: "DLR (delivery-receipt) URL for outbound SMS sent via this Application." }
                 SmsStatusCallback:      { type: string, format: uri, description: "Legacy alias of MessageStatusCallback." }
+                SmsUrl:                 { type: string, format: uri, description: "Inbound-SMS webhook URL for this Application." }
+                SmsMethod:              { type: string, enum: [GET, POST] }
+                SmsFallbackUrl:         { type: string, format: uri, description: "Called when requesting/executing the TwiML at SmsUrl fails." }
+                SmsFallbackMethod:      { type: string, enum: [GET, POST] }
+                PublicApplicationConnectEnabled: { type: boolean }
       responses:
         '201':
           description: Application resource.
@@ -4341,6 +4352,11 @@ paths:
                   description: "Replaces the event mask. Repeated keys carry one value each; a single space- or comma-separated value is also accepted."
                 MessageStatusCallback: { type: string, format: uri, description: "DLR (delivery-receipt) URL for outbound SMS sent via this Application." }
                 SmsStatusCallback:     { type: string, format: uri, description: "Legacy alias of MessageStatusCallback." }
+                SmsUrl:                { type: string, format: uri, description: "Inbound-SMS webhook URL for this Application." }
+                SmsMethod:             { type: string, enum: [GET, POST] }
+                SmsFallbackUrl:        { type: string, format: uri, description: "Called when requesting/executing the TwiML at SmsUrl fails." }
+                SmsFallbackMethod:     { type: string, enum: [GET, POST] }
+                PublicApplicationConnectEnabled: { type: boolean }
       responses:
         '200':
           description: Application resource (post-mutation state).
@@ -5573,6 +5589,8 @@ paths:
                 ValidityPeriod:      { type: integer, minimum: 1, maximum: 36000, description: "Seconds the message may stay queued before failing with 30001 (Twilio's `Queue overflow`). Per-message value wins over the Messaging Service's `validity_period`; default 36000. Counts from SendAt for scheduled sends." }
                 StatusCallback:      { type: string, format: uri, description: "Per-message delivery-receipt (DLR) callback URL; overrides the Application-level default." }
                 StatusCallbackMethod: { type: string, enum: [GET, POST], description: "HTTP method for the StatusCallback." }
+                SendAt:              { type: string, format: date-time, description: "Schedule the message for a future UTC time. Requires ScheduleType and MessagingServiceSid." }
+                ScheduleType:        { type: string, enum: [fixed], description: "`fixed` is the only supported value; anything else is a 400 (error 35126). Requires SendAt and MessagingServiceSid." }
       responses:
         '201':
           description: Message resource (status=sent or status=failed).
@@ -6266,7 +6284,10 @@ paths:
                 ProfanityFilter:      { type: boolean }
                 PartialResults:       { type: boolean }
                 Hints:                { type: string }
-                StatusCallback:       { type: string }
+                SpeechModel:          { type: string, description: "Engine-specific model hint (e.g. Deepgram's `nova-3`)." }
+                EnableAutomaticPunctuation: { type: boolean }
+                IntelligenceService:  { type: string, description: "Accepted for Twilio compatibility; VoiceML has no Conversation Intelligence, so a set value logs a 32655 Notification and transcription proceeds." }
+                StatusCallbackUrl:    { type: string, format: uri, description: "Transcription lifecycle webhook (Twilio's REST name; no StatusCallback alias)." }
                 StatusCallbackMethod: { type: string, default: "POST" }
                 StatusCallbackEvents: { type: string, description: "Comma-separated event filter." }
       responses:
@@ -6932,6 +6953,9 @@ paths:
                 Status:
                   type: string
                   enum: [stopped, paused, in-progress]
+                PauseBehavior:
+                  type: string
+                  description: "With `Status=paused`: `skip` leaves the paused span out of the recording; `silence` (the default, also used for any other value) keeps it as silence."
       responses:
         '200':
           description: Recording resource (post-mutation state).
