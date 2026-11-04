@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.9.4] - 2026-11-04
+
+### Added
+- Regenerated against spec 0.9.4: `TimeLimit` on call create, conference status
+  callbacks on participant create, `PauseBehavior` on conference recording update,
+  SMS webhooks and the public Connect flag on Applications, scheduled messages
+  (`SendAt`, `ScheduleType`), and the transcription start options.
+- `StatusCallback`, `StatusCallbackMethod` and `VoiceApplicationSid` on
+  IncomingPhoneNumbers; `CallDelay`, `Extension` and status callbacks on
+  OutgoingCallerIds create.
+
+### Changed
+- Transcription start takes `StatusCallbackUrl` in place of `StatusCallback`, which
+  the server never read.
+- Message Feedback's path variable is now `MessageSid`, matching Message Media. The
+  URL is unchanged.
+
 ## [0.9.3] - 2026-10-18
 
 ### Added

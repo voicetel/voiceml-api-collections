@@ -2597,6 +2597,56 @@
           "response": []
         },
         {
+          "name": "Messages · Submit feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Optional replay key for POST requests. After a completed request\nreturns a 2xx, 3xx, or 4xx response, a subsequent request with\nthe same key and identical body bytes can replay that response\nfor up to 24 hours. Reusing a cached key with a different body\nreturns 409 (error code 20040). Use a distinct key for each\nlogical operation: keys are scoped to the account, not the URL.\nReplay state is local to the serving instance and is not\npersisted across restarts or shared between instances.\nConcurrent requests are not reserved or coalesced, so this\nheader alone does not guarantee safe retries or exactly-once\nexecution. Authentication is checked before replay; after key\nrotation, the previous API key cannot retrieve a cached result.\n",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages/:MessageSid/Feedback.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Messages",
+                ":MessageSid",
+                "Feedback.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "MessageSid",
+                  "value": "<MessageSid>",
+                  "description": "Path parameter: MessageSid"
+                }
+              ]
+            },
+            "description": "**Submit delivery feedback for a Message**\nAccepts a delivery-quality report for an outbound message and\nechoes it back as the Feedback resource, so SDK feedback flows\ncomplete against the documented `subresource_uris` link.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messages.feedback.create`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Messages · media.list",
           "request": {
             "method": "GET",
@@ -2876,56 +2926,6 @@
               ]
             },
             "description": "**Delete a Message**\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messages.delete`"
-          },
-          "response": []
-        },
-        {
-          "name": "Messages · Submit feedback",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded"
-              },
-              {
-                "key": "Idempotency-Key",
-                "value": "",
-                "description": "Optional replay key for POST requests. After a completed request\nreturns a 2xx, 3xx, or 4xx response, a subsequent request with\nthe same key and identical body bytes can replay that response\nfor up to 24 hours. Reusing a cached key with a different body\nreturns 409 (error code 20040). Use a distinct key for each\nlogical operation: keys are scoped to the account, not the URL.\nReplay state is local to the serving instance and is not\npersisted across restarts or shared between instances.\nConcurrent requests are not reserved or coalesced, so this\nheader alone does not guarantee safe retries or exactly-once\nexecution. Authentication is checked before replay; after key\nrotation, the previous API key cannot retrieve a cached result.\n",
-                "disabled": true
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages/:Sid/Feedback.json",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "2010-04-01",
-                "Accounts",
-                ":AccountSid",
-                "Messages",
-                ":Sid",
-                "Feedback.json"
-              ],
-              "variable": [
-                {
-                  "key": "AccountSid",
-                  "value": "{{accountSid}}",
-                  "description": "Path parameter: AccountSid"
-                },
-                {
-                  "key": "Sid",
-                  "value": "<Sid>",
-                  "description": "Path parameter: Sid"
-                }
-              ]
-            },
-            "description": "**Submit delivery feedback for a Message**\nAccepts a delivery-quality report for an outbound message and\nechoes it back as the Feedback resource, so SDK feedback flows\ncomplete against the documented `subresource_uris` link.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messages.feedback.create`",
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": []
-            }
           },
           "response": []
         }

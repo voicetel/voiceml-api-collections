@@ -1,18 +1,18 @@
 meta {
   name: Messages · Submit feedback
   type: http
-  seq: 9
+  seq: 3
 }
 
 post {
-  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages/:Sid/Feedback.json
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages/:MessageSid/Feedback.json
   body: urlencoded
   auth: inherit
 }
 
 params:path {
   AccountSid: {{accountSid}}
-  Sid: <Sid>
+  MessageSid: <MessageSid>
 }
 
 headers {

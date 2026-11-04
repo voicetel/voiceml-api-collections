@@ -1,10 +1,10 @@
 meta {
-  name: Messages · Fetch
+  name: Messages · Delete
   type: http
-  seq: 6
+  seq: 9
 }
 
-get {
+delete {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Messages/:Sid.json
   body: none
   auth: inherit
@@ -16,9 +16,11 @@ params:path {
 }
 
 docs {
-**Fetch a Message**
+**Delete a Message**
+
+Returns **204 No Content** on success — no response body.
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 
-OperationId: `messages.fetch`
+OperationId: `messages.delete`
 }

@@ -15838,13 +15838,19 @@
         }
       }
     },
-    "/2010-04-01/Accounts/{AccountSid}/Messages/{Sid}/Feedback.json": {
+    "/2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}/Feedback.json": {
       "parameters": [
         {
           "$ref": "#/components/parameters/AccountSid"
         },
         {
-          "$ref": "#/components/parameters/ResourceSid"
+          "name": "MessageSid",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Parent Message SID."
         }
       ],
       "post": {
@@ -18448,6 +18454,16 @@
         "responses": {
           "200": {
             "description": "Recording started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recording"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Reserved for clients that expect 201 on create. VoiceML returns 200.",
             "content": {
               "application/json": {
                 "schema": {
