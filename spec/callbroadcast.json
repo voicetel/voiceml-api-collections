@@ -10832,7 +10832,7 @@
     },
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.4"
+    "version": "0.9.6"
   },
   "openapi": "3.1.0",
   "paths": {

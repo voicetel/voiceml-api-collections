@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.4"
+  version: "0.9.6"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering

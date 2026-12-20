@@ -658,7 +658,7 @@ const collection = {
       '',
       '## Documentation',
       '',
-      '- API reference: https://voicetel.com/docs/api/v0.7/voiceml/',
+      '- API reference: https://voicetel.com/docs/api/v0.9/voiceml/',
       '- Validator: https://voicetel.com/voiceml/validator/',
       '- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/',
     ].join('\n'),
