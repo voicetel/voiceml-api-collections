@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.9] - 2026-12-20
+
+### Added
+- Canonical OpenAPI snapshot 0.9.9. New request field `Trim` on the REST
+  recording-create request (`do-not-trim` default; `trim-silence` trims leading
+  and trailing silence from the finished recording). Request definitions are
+  otherwise unchanged; all 346 operationIds remain covered in both collections.
+
+### Changed
+- README, Postman, and Bruno current version metadata is 0.9.9.
+
 ## [0.9.8] - 2026-12-20
 
 ### Changed

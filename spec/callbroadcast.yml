@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.8"
+  version: "0.9.9"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -6520,6 +6520,7 @@ paths:
               type: object
               properties:
                 RecordingMaxDuration:          { type: integer, description: "Cap recording length in seconds. 0 = no limit." }
+                Trim:                         { type: string, default: do-not-trim, description: "`trim-silence` trims leading and trailing silence from the finished recording (the REST default is `do-not-trim`, unlike the `<Record>` verb); any other value trims nothing, as live Twilio accepts every spelling (#737)." }
                 RecordingChannels:             { type: string, enum: [mono, dual], description: "`dual` records the call's two parties into separate channels: channel 1 what the call receives from its remote party, channel 2 the call's own audio. Default `mono`." }
                 RecordingTrack:                { type: string, enum: [inbound, outbound, both], description: "`inbound` records only the audio the call receives, `outbound` only the audio it sends — always one channel; `both` (default) records both." }
                 PlayBeep:                      { type: boolean, default: true, description: "Twilio-compatible; accepted but currently a no-op on this REST endpoint (the `<Record>` TwiML verb does honor it)." }
