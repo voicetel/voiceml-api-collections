@@ -11,10 +11,12 @@ get {
 }
 
 query {
-  ~LogLevel: 
-  ~StartDate: 
-  ~EndDate: 
-  ~PageSize: 
+  ~LogLevel:
+  ~StartDate:
+  ~EndDate:
+  ~PageSize:
+  ~Page:
+  ~PageToken:
 }
 
 docs {
@@ -24,10 +26,10 @@ delivery failures alike — in the Monitor Alert shape. The list
 omits request/response detail; fetch includes it when the row
 carries any.
 
-Single page (page 0) only: `meta.next_page_url` is always
-`null`, with no continuation. Unlike the other /v1 collections,
-`PageSize` limits the alerts returned (default 50, capped at
-1000); rows beyond this page are not exposed by a paging link.
+Newest first, paged by `Page` (`PageSize` default 50, capped at
+1000). A full page links the next one and a page after the first
+links the previous one; `PageToken` is echoed in those links and
+does not move the rows.
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

@@ -17,16 +17,32 @@ params:path {
 
 headers {
   Content-Type: application/x-www-form-urlencoded
-  ~Idempotency-Key: 
+  ~Idempotency-Key:
 }
 
 body:form-urlencoded {
+  AmdStatusCallbackMethod: POST
+  Beep: true
+  ConferenceRecord: false
+  ConferenceRecordingStatusCallbackMethod: POST
   ConferenceStatusCallbackEvent: start end
   ConferenceStatusCallbackMethod: POST
+  ConferenceTrim: trim-silence
   EndConferenceOnExit: false
   From:
+  MachineDetectionSilenceTimeout: 5000
+  MachineDetectionSpeechEndThreshold: 1200
+  MachineDetectionSpeechThreshold: 2400
+  MachineDetectionTimeout: 30
+  MaxParticipants: 250
+  Record: false
+  RecordingChannels: mono
+  RecordingStatusCallbackMethod: POST
+  RecordingTrack: both
   StartConferenceOnEnter: true
   To:
+  Trim: trim-silence
+  WaitMethod: POST
 }
 
 docs {

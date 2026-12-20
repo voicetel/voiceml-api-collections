@@ -1188,7 +1188,7 @@ components:
         account_sid:       { type: [string, "null"]}
         friendly_name:     { type: [string, "null"], example: "support" }
         current_size:      { type: integer, description: Live count of waiting members. }
-        max_size:          { type: integer, default: 0, description: "Capacity ceiling; 0 means unlimited (Twilio default). Further enqueues fail when current_size equals a positive max_size." }
+        max_size:          { type: integer, default: 0, description: "The maximum number of calls that can be in the queue. The default is 1000 and the maximum is 5000." }
         average_wait_time:
           type: integer
           description: "Seconds in the trailing 5-minute window. 0 when no recent exits."
@@ -1256,6 +1256,7 @@ components:
         sms_method:              { type: [string, "null"], format: http-method, enum: [GET, POST, null], description: "HTTP method for sms_url; Twilio's default POST when unset." }
         sms_fallback_url:        { type: [string, "null"], format: uri, description: "Twilio-compatible: tried once, with the original parameters, when the sms_url fetch fails." }
         sms_fallback_method:     { type: [string, "null"], format: http-method, enum: [GET, POST, null], description: "HTTP method for sms_fallback_url; Twilio's default POST when unset." }
+        public_application_connect_enabled: { type: [boolean, "null"], description: "Twilio Connect marketplace flag; accepted, stored and emitted (#697)." }
         date_created:            { type: [string, "null"], format: date-time-rfc-2822 }
         date_updated:            { type: [string, "null"], format: date-time-rfc-2822 }
         uri:                     { type: [string, "null"]}
@@ -1367,6 +1368,7 @@ components:
         AwsAccessKeyId:      { type: string, description: "AWS access key ID for recording storage." }
         AwsSecretAccessKey:  { type: string, description: "AWS secret access key for recording storage." }
         AwsKmsKeyId:         { type: string, description: "AWS KMS key ID for server-side encryption." }
+        RetentionBackupEnabled: { type: boolean, description: "VoiceML extension: upload each call, message, recording and payment record to the account's S3 bucket before retention deletes it. Takes effect only when the Aws* fields are complete. Default false." }
         AllowCidr:
           type: array
           items: { type: string }
@@ -2121,6 +2123,21 @@ components:
         uri:            { type: [string, "null"] }
         date_created:   { type: [string, "null"] }
         date_updated:   { type: [string, "null"] }
+
+    # The fetch-only Notification shape (Twilio's
+    # api.v2010.account.notification-instance): the list fields plus the
+    # three that describe the request behind the notification, null when
+    # it had none (live 2026-12-14, #496). The LIST schema stays
+    # field-for-field against ListNotification, so the fetch-only fields
+    # are not over-declared there (#687).
+    NotificationFetch:
+      allOf:
+        - $ref: '#/components/schemas/Notification'
+        - type: object
+          properties:
+            request_variables: { type: [string, "null"], description: "Fetch only: request variables when stored." }
+            response_body:     { type: [string, "null"], description: "Fetch only: response body when stored." }
+            response_headers:  { type: [string, "null"], description: "Fetch only: response headers when stored." }
 
     CallEvent:
       type: object
@@ -4003,11 +4020,12 @@ paths:
     post:
       operationId: conferences.update
       tags: [Api20100401Conference]
-      summary: End an active conference
+      summary: End a conference or announce to it
       description: |
-        v1 supports only `Status=completed` — kicks every participant
-        and tears down the room. Twilio's other update fields
-        (`Announce*`) are not yet implemented.
+        `Status=completed` ends the conference and removes every
+        participant. Without `Status`, `AnnounceUrl` plays an announcement
+        to everyone in a conference that has started. A request with
+        neither is refused (400, 31400).
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -4016,9 +4034,10 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [Status]
               properties:
                 Status: { type: string, enum: [completed] }
+                AnnounceUrl: { type: string, format: uri, description: "Played (audio) or run (TwiML with Play, Say, Pause or Redirect) to the whole conference." }
+                AnnounceMethod: { type: string, enum: [GET, POST], default: POST }
       responses:
         '200':
           description: Conference ended (synthesised post-end view).
@@ -4100,6 +4119,31 @@ paths:
                 ConferenceStatusCallback: { type: string, format: uri, description: "Participant's conference lifecycle webhook." }
                 ConferenceStatusCallbackMethod: { type: string, enum: [GET, POST], default: POST }
                 ConferenceStatusCallbackEvent: { type: string, default: "start end", description: "Space- or comma-separated conference event filter." }
+                AmdStatusCallback: { type: string, format: uri, description: "Requested with the AnsweredBy verdict of the participant's call, using AmdStatusCallbackMethod. Detection on a participant is always asynchronous." }
+                AmdStatusCallbackMethod: { type: string, enum: [GET, POST], default: POST }
+                MachineDetection: { type: string, description: "`Enable` or `DetectMessageEnd`. Detect whether a human, answering machine or fax answered the participant's call." }
+                MachineDetectionTimeout: { type: integer, default: 30, description: "Seconds to attempt detection before answering `unknown`." }
+                MachineDetectionSpeechThreshold: { type: integer, default: 2400, description: "Milliseconds of speech below which the answerer is taken for a human (1000-6000)." }
+                MachineDetectionSpeechEndThreshold: { type: integer, default: 1200, description: "Milliseconds of silence after speech that end it (500-5000)." }
+                MachineDetectionSilenceTimeout: { type: integer, default: 5000, description: "Milliseconds of initial silence after which the verdict is `unknown` (2000-10000)." }
+                Record: { type: boolean, default: false, description: "Record the participant's call." }
+                RecordingChannels: { type: string, default: mono, description: "`mono` or `dual`." }
+                RecordingTrack: { type: string, default: both, description: "`inbound`, `outbound` or `both`." }
+                RecordingStatusCallback: { type: string, format: uri, description: "Requested when the participant recording's status changes." }
+                RecordingStatusCallbackMethod: { type: string, enum: [GET, POST], default: POST }
+                Trim: { type: string, default: trim-silence, description: "`trim-silence` or `do-not-trim`. Trim leading and trailing silence from the participant recording." }
+                Beep: { type: string, default: "true", description: "`true`, `false`, `onEnter` or `onExit`. Play a beep to the conference when the participant joins or leaves." }
+                WaitUrl: { type: string, format: uri, description: "Played (audio) or run (TwiML) while the conference waits to start. An empty value plays nothing." }
+                WaitMethod: { type: string, enum: [GET, POST], default: POST }
+                MaxParticipants: { type: integer, default: 250, description: "Maximum participants (2-250) in the conference; applies when this participant creates it." }
+                ConferenceRecord: { type: string, default: "false", description: "`true`, `false`, `record-from-start` or `do-not-record`. Record the conference the participant joins." }
+                ConferenceTrim: { type: string, default: trim-silence, description: "`trim-silence` or `do-not-trim`." }
+                ConferenceRecordingStatusCallback: { type: string, format: uri, description: "Requested when the conference recording's status changes." }
+                ConferenceRecordingStatusCallbackMethod: { type: string, enum: [GET, POST], default: POST }
+                ConferenceRecordingStatusCallbackEvent:
+                  type: array
+                  items: { type: string }
+                  description: "Conference recording events to report: `in-progress`, `completed`, `failed`, `absent`. Repeated keys carry one value each; a single space-separated value is also accepted."
       responses:
         '201':
           description: Participant resource (queued while dialing).
@@ -4145,10 +4189,11 @@ paths:
     post:
       operationId: participants.update
       tags: [Api20100401Participant]
-      summary: Mute, unmute or coach with a participant
+      summary: Update a participant
       description: |
-        Twilio's `HoldUrl` (custom hold-music URL) and `AnnounceUrl` are
-        not yet implemented.
+        Mute, hold, coach, announce to, or change the exit behaviour of a
+        participant. `WaitUrl` and `WaitMethod` are not implemented on
+        update.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -4162,6 +4207,12 @@ paths:
                 Coaching: { type: boolean, description: "Whether the participant coaches another one. `true` requires CallSidToCoach." }
                 CallSidToCoach: { type: string, description: "SID of the participant to coach. Only that participant hears the coach." }
                 Hold:  { type: boolean, description: "Place the participant on hold (default hold-music profile) or remove from hold." }
+                HoldUrl: { type: string, format: uri, description: "Played (audio) or run (TwiML with Play, Say, Pause or Redirect) while the participant is on hold." }
+                HoldMethod: { type: string, enum: [GET, POST], default: GET }
+                AnnounceUrl: { type: string, format: uri, description: "Played (audio) or run (TwiML with Play, Say, Pause or Redirect) to the participant. Refused before the conference starts and while the participant is on hold." }
+                AnnounceMethod: { type: string, enum: [GET, POST], default: POST }
+                BeepOnExit: { type: boolean, description: "Play a beep to the conference when the participant leaves." }
+                EndConferenceOnExit: { type: boolean, description: "End the conference when the participant leaves." }
       responses:
         '200':
           description: Participant resource (post-mutation state).
@@ -4208,7 +4259,7 @@ paths:
               required: [FriendlyName]
               properties:
                 FriendlyName: { type: string, maxLength: 64 }
-                MaxSize:      { type: integer, default: 0, minimum: 0 }
+                MaxSize:      { type: integer, minimum: 1, maximum: 5000, description: "The maximum number of calls allowed in the queue; omitted = 1000 (Twilio's default)." }
       responses:
         '201':
           description: Queue resource.
@@ -4275,7 +4326,7 @@ paths:
               type: object
               properties:
                 FriendlyName: { type: string, maxLength: 64 }
-                MaxSize:      { type: integer, minimum: 0 }
+                MaxSize:      { type: integer, minimum: 1, maximum: 5000, description: "The maximum number of calls allowed in the queue; omitted leaves it unchanged." }
       responses:
         '200':
           description: Queue resource (post-mutation state).
@@ -7070,7 +7121,7 @@ paths:
           description: Notification resource.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Notification' }
+              schema: { $ref: '#/components/schemas/NotificationFetch' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/InternalServerError' }
@@ -7147,7 +7198,7 @@ paths:
           description: Notification resource.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Notification' }
+              schema: { $ref: '#/components/schemas/NotificationFetch' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/InternalServerError' }
@@ -7622,11 +7673,27 @@ paths:
         Tenant-scoped: a RecordingSid that belongs to a different
         account returns `404` with the same shape as a nonexistent
         sid — no enumeration leak.
+      parameters:
+        - name: RequestedChannels
+          in: query
+          required: false
+          description: |
+            The channel presentation to serve. `2` serves the dual-channel
+            file (400, 16113 when the recording has no dual presentation),
+            `1` a mono downmix. Absent or any other integer serves the
+            presentation the recording was created with. A non-integer is
+            refused (400, 20001).
+          schema: { type: integer }
       responses:
         '200':
           description: Recording audio.
           content:
             audio/wav: {}
+        '400':
+          description: RequestedChannels refused. The body is Twilio's XML RestException (codes 16113 and 20001).
+          content:
+            application/xml:
+              schema: { type: string }
         '302':
           description: WAV archived to S3; `Location` is a presigned URL.
           headers:
@@ -7811,6 +7878,7 @@ paths:
                 SmsMethod:           { type: string, enum: [GET, POST] }
                 SmsFallbackUrl:      { type: string, format: uri, description: "Called when requesting/executing the TwiML at SmsUrl fails." }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
+                VoiceCallerIdLookup: { type: boolean, description: "CNAM caller-ID lookup flag (#685): persisted and rendered." }
                 SmsApplicationSid:   { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose `sms_*` fields supply the inbound-SMS webhook config; when set, they win over the number's own Sms fields (#450)." }
                 VoiceApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose voice config wins outright over the number's own Voice* fields (#296)." }
                 StatusCallback:      { type: string, format: uri, description: "Number-level lifecycle webhook for INBOUND calls to this DID; the session default fires the completed event — no event selector exists (#31, #296)." }
@@ -7829,6 +7897,7 @@ paths:
                 SmsMethod:           { type: string, enum: [GET, POST] }
                 SmsFallbackUrl:      { type: string, format: uri }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
+                VoiceCallerIdLookup: { type: boolean, description: "CNAM caller-ID lookup flag (#685): persisted and rendered." }
                 SmsApplicationSid:   { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
                 VoiceApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
                 StatusCallback:      { type: string, format: uri }
@@ -7924,8 +7993,19 @@ paths:
               required: [PhoneNumber]
               properties:
                 PhoneNumber: { type: string }
+                VoiceCallerIdLookup: { type: boolean }
                 VoiceUrl: { type: string, format: uri, example: "https://voiceml.org/your-app/voice.xml" }
                 VoiceMethod: { type: string, enum: [GET, POST] }
+                VoiceFallbackUrl: { type: string, format: uri }
+                VoiceFallbackMethod: { type: string, enum: [GET, POST] }
+                SmsUrl: { type: string, format: uri }
+                SmsMethod: { type: string, enum: [GET, POST] }
+                SmsFallbackUrl: { type: string, format: uri }
+                SmsFallbackMethod: { type: string, enum: [GET, POST] }
+                SmsApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                VoiceApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                StatusCallback: { type: string, format: uri }
+                StatusCallbackMethod: { type: string, enum: [GET, POST] }
       responses:
         '201':
           description: Newly assigned DID.
@@ -8017,8 +8097,19 @@ paths:
               required: [PhoneNumber]
               properties:
                 PhoneNumber: { type: string }
+                VoiceCallerIdLookup: { type: boolean }
                 VoiceUrl: { type: string, format: uri, example: "https://voiceml.org/your-app/voice.xml" }
                 VoiceMethod: { type: string, enum: [GET, POST] }
+                VoiceFallbackUrl: { type: string, format: uri }
+                VoiceFallbackMethod: { type: string, enum: [GET, POST] }
+                SmsUrl: { type: string, format: uri }
+                SmsMethod: { type: string, enum: [GET, POST] }
+                SmsFallbackUrl: { type: string, format: uri }
+                SmsFallbackMethod: { type: string, enum: [GET, POST] }
+                SmsApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                VoiceApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                StatusCallback: { type: string, format: uri }
+                StatusCallbackMethod: { type: string, enum: [GET, POST] }
       responses:
         '201':
           description: Newly assigned DID.
@@ -8110,8 +8201,19 @@ paths:
               required: [PhoneNumber]
               properties:
                 PhoneNumber: { type: string }
+                VoiceCallerIdLookup: { type: boolean }
                 VoiceUrl: { type: string, format: uri, example: "https://voiceml.org/your-app/voice.xml" }
                 VoiceMethod: { type: string, enum: [GET, POST] }
+                VoiceFallbackUrl: { type: string, format: uri }
+                VoiceFallbackMethod: { type: string, enum: [GET, POST] }
+                SmsUrl: { type: string, format: uri }
+                SmsMethod: { type: string, enum: [GET, POST] }
+                SmsFallbackUrl: { type: string, format: uri }
+                SmsFallbackMethod: { type: string, enum: [GET, POST] }
+                SmsApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                VoiceApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
+                StatusCallback: { type: string, format: uri }
+                StatusCallbackMethod: { type: string, enum: [GET, POST] }
       responses:
         '201':
           description: Newly assigned DID.
@@ -8190,6 +8292,7 @@ paths:
                 SmsMethod:           { type: string, enum: [GET, POST] }
                 SmsFallbackUrl:      { type: string, format: uri, description: "Called when requesting/executing the TwiML at SmsUrl fails." }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
+                VoiceCallerIdLookup: { type: boolean, description: "CNAM caller-ID lookup flag (#685): persisted and rendered." }
                 SmsApplicationSid:   { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose `sms_*` fields supply the inbound-SMS webhook config; when set, they win over the number's own Sms fields (#450)." }
                 VoiceApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$', description: "Binds the number to an Application whose voice config wins outright over the number's own Voice* fields (#296)." }
                 StatusCallback:      { type: string, format: uri, description: "Number-level lifecycle webhook for INBOUND calls to this DID; the session default fires the completed event — no event selector exists (#31, #296)." }
@@ -8206,6 +8309,7 @@ paths:
                 SmsMethod:           { type: string, enum: [GET, POST] }
                 SmsFallbackUrl:      { type: string, format: uri }
                 SmsFallbackMethod:   { type: string, enum: [GET, POST] }
+                VoiceCallerIdLookup: { type: boolean, description: "CNAM caller-ID lookup flag (#685): persisted and rendered." }
                 SmsApplicationSid:   { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
                 VoiceApplicationSid: { type: string, pattern: '^AP[0-9a-fA-F]{32}$' }
                 StatusCallback:      { type: string, format: uri }
@@ -8751,6 +8855,8 @@ paths:
           required: false
           schema: { type: integer }
           description: Maximum rows per page (default 50, max 1000).
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of IpRecords with the standard `meta` envelope.
@@ -8847,10 +8953,10 @@ paths:
         omits request/response detail; fetch includes it when the row
         carries any.
 
-        Single page (page 0) only: `meta.next_page_url` is always
-        `null`, with no continuation. Unlike the other /v1 collections,
-        `PageSize` limits the alerts returned (default 50, capped at
-        1000); rows beyond this page are not exposed by a paging link.
+        Newest first, paged by `Page` (`PageSize` default 50, capped at
+        1000). A full page links the next one and a page after the first
+        links the previous one; `PageToken` is echoed in those links and
+        does not move the rows.
       parameters:
         - name: LogLevel
           in: query
@@ -8868,9 +8974,11 @@ paths:
           description: "Only alerts generated on or before this day, inclusive — `YYYY-MM-DD` or a full ISO-8601 timestamp. A malformed value is ignored."
           schema: { type: string }
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
-          description: A single page of alerts with the standard `meta` envelope.
+          description: A page of alerts with the standard `meta` envelope.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MonitorV1AlertList' }
@@ -8948,6 +9056,8 @@ paths:
           required: false
           schema: { type: integer }
           description: Maximum rows per page (default 50, max 1000).
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Conversations with the standard `meta` envelope.
@@ -9084,6 +9194,8 @@ paths:
           required: false
           schema: { type: integer }
           description: Maximum rows per page (default 50, max 1000).
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Messages with the standard `meta` envelope.
@@ -9182,6 +9294,8 @@ paths:
       description: Paginated list of the message's per-channel delivery receipts (read-only).
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of delivery receipts with the standard `meta` envelope.
@@ -9262,6 +9376,8 @@ paths:
       summary: List Conversation Participants
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Participants with the standard `meta` envelope.
@@ -9386,6 +9502,8 @@ paths:
       summary: List Conversation Scoped Webhooks
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Scoped Webhooks with the standard `meta` envelope.
@@ -9500,6 +9618,8 @@ paths:
       summary: List Roles
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Roles with the standard `meta` envelope.
@@ -9613,6 +9733,8 @@ paths:
       summary: List Users
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Users with the standard `meta` envelope.
@@ -9698,6 +9820,8 @@ paths:
       summary: List a User's Conversations
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of UserConversations with the standard `meta` envelope.
@@ -9816,6 +9940,8 @@ paths:
       summary: List push Credentials
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Credentials with the standard `meta` envelope.
@@ -10029,6 +10155,8 @@ paths:
       summary: List Configuration Addresses
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Configuration Addresses with the standard `meta` envelope.
@@ -10118,6 +10246,8 @@ paths:
         - { name: Identity, in: query, required: false, schema: { type: string } }
         - { name: Address, in: query, required: false, schema: { type: string } }
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of ParticipantConversations with the standard `meta` envelope.
@@ -10201,6 +10331,7 @@ paths:
                 ValidityPeriod:                 { type: integer, description: "Messaging Service only." }
                 Usecase:                        { type: string, description: "Messaging Service only." }
                 UseInboundWebhookOnNumber:      { type: boolean, description: "Messaging Service only." }
+                AdvancedOptOut:                 { type: boolean, description: "Messaging Service only. VoiceML extension: when on, the inbound webhook carries OptOutType=START|STOP|HELP for keyword matches. Twilio exposes this toggle in the Console only." }
       responses:
         '201':
           description: The created Service (Conversation or Messaging).
@@ -10224,6 +10355,8 @@ paths:
         Host header, same as create.
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Services with the standard `meta` envelope.
@@ -10288,6 +10421,7 @@ paths:
                 ValidityPeriod:                 { type: integer }
                 Usecase:                        { type: string }
                 UseInboundWebhookOnNumber:      { type: boolean }
+                AdvancedOptOut:                 { type: boolean, description: "Messaging Service only. VoiceML extension: when on, the inbound webhook carries OptOutType=START|STOP|HELP for keyword matches. Twilio exposes this toggle in the Console only." }
       responses:
         '200':
           description: The updated Messaging Service.
@@ -10436,6 +10570,8 @@ paths:
       summary: List service-scoped Conversations
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Conversations with the standard `meta` envelope.
@@ -10556,6 +10692,8 @@ paths:
       summary: List service-scoped Conversation Messages
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Messages with the standard `meta` envelope.
@@ -10665,7 +10803,10 @@ paths:
       operationId: conversations.v1.services.conversations.participants.list
       tags: [ConversationsV1ServiceConversationParticipant]
       summary: List service-scoped Participants
-      parameters: [ { name: PageSize, in: query, required: false, schema: { type: integer } } ]
+      parameters:
+        - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of Participants., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceConversationParticipantList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -10719,7 +10860,10 @@ paths:
       operationId: conversations.v1.services.conversations.messages.receipts.list
       tags: [ConversationsV1ServiceConversationMessageReceipt]
       summary: List service-scoped Message Receipts
-      parameters: [ { name: PageSize, in: query, required: false, schema: { type: integer } } ]
+      parameters:
+        - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of delivery receipts., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceConversationMessageReceiptList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -10770,7 +10914,10 @@ paths:
       operationId: conversations.v1.services.conversations.webhooks.list
       tags: [ConversationsV1ServiceConversationScopedWebhook]
       summary: List service-scoped Scoped Webhooks
-      parameters: [ { name: PageSize, in: query, required: false, schema: { type: integer } } ]
+      parameters:
+        - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of Scoped Webhooks., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceConversationScopedWebhookList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -10846,7 +10993,10 @@ paths:
       operationId: conversations.v1.services.roles.list
       tags: [ConversationsV1ServiceRole]
       summary: List service-scoped Roles
-      parameters: [ { name: PageSize, in: query, required: false, schema: { type: integer } } ]
+      parameters:
+        - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of Roles., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceRoleList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -10918,7 +11068,10 @@ paths:
       operationId: conversations.v1.services.users.list
       tags: [ConversationsV1ServiceUser]
       summary: List service-scoped Users
-      parameters: [ { name: PageSize, in: query, required: false, schema: { type: integer } } ]
+      parameters:
+        - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of Users., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceUserList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -10998,6 +11151,8 @@ paths:
         - { name: Identity, in: query, required: false, schema: { type: string } }
         - { name: Address, in: query, required: false, schema: { type: string } }
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of ParticipantConversations., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceParticipantConversationList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -11013,6 +11168,8 @@ paths:
       summary: List service-scoped User Conversations
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of UserConversations., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceUserConversationList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -11029,6 +11186,8 @@ paths:
         - { name: BindingType, in: query, required: false, schema: { type: string, enum: [apn, gcm, fcm, twilsock] } }
         - { name: Identity, in: query, required: false, schema: { type: string } }
         - { name: PageSize, in: query, required: false, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200': { description: A page of Bindings., content: { application/json: { schema: { $ref: '#/components/schemas/ConversationsV1ServiceBindingList' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -11654,6 +11813,8 @@ paths:
           required: false
           schema: { type: integer }
           description: Maximum rows per page (default 50, max 1000).
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of SourceIpMappings with the standard `meta` envelope.
@@ -11781,6 +11942,8 @@ paths:
           required: false
           schema: { type: integer }
           description: Maximum rows per page (default 50, max 1000).
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of ByocTrunks with the standard `meta` envelope.
@@ -11897,6 +12060,8 @@ paths:
       summary: List ConnectionPolicies
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer }, description: "Maximum rows per page (default 50, max 1000)." }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of ConnectionPolicies with the standard `meta` envelope.
@@ -11992,6 +12157,8 @@ paths:
       summary: List ConnectionPolicy Targets
       parameters:
         - { name: PageSize, in: query, required: false, schema: { type: integer }, description: "Maximum rows per page (default 50, max 1000)." }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: A page of Targets with the standard `meta` envelope.
@@ -12226,6 +12393,8 @@ paths:
           in: query
           required: false
           schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: The tenant's own country (VoiceML is NANP-only).
@@ -12292,6 +12461,8 @@ paths:
           in: query
           required: false
           schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: The tenant's own country (VoiceML is NANP-only).
@@ -12338,6 +12509,8 @@ paths:
           in: query
           required: false
           schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: The tenant's own country (VoiceML is NANP-only).
@@ -12380,6 +12553,8 @@ paths:
           in: query
           required: false
           schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: The tenant's own country (VoiceML is NANP-only).
@@ -12450,6 +12625,8 @@ paths:
           in: query
           required: false
           schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageToken'
       responses:
         '200':
           description: The tenant's own country (VoiceML is NANP-only).

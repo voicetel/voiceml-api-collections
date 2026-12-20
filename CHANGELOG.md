@@ -6,6 +6,18 @@
 - Current canonical OpenAPI snapshot with 346 operations in both Postman and
   Bruno, including account Keys, SIP domain recording, user-defined message
   subscriptions, and Voice v1 DialingPermissions.
+- Corrected canonical 0.9.7 request fields: conference participant create
+  (answering-machine detection, recording, conference recording, `Beep`,
+  `WaitUrl`/`WaitMethod`, `MaxParticipants`, `Trim`), participant update
+  (`AnnounceUrl`, `HoldUrl` and their methods, `BeepOnExit`,
+  `EndConferenceOnExit`) and conference update (`AnnounceUrl`,
+  `AnnounceMethod`).
+- The full number configuration set on IncomingPhoneNumbers Local, Mobile and
+  TollFree create, and `VoiceCallerIdLookup` on number create and update.
+- `Page` and `PageToken` query parameters on the Monitor, Voice, Conversations
+  and Pricing v1/v2 list requests; `RequestedChannels` on recording WAV fetch.
+- VoiceML extensions `RetentionBackupEnabled` on account update and
+  `AdvancedOptOut` on Messaging Service create and update.
 
 ### Changed
 - Regenerated request definitions and current version metadata from the merged
@@ -13,6 +25,15 @@
   with per-product host routing preserved.
 - `UsageRecord.category` is a nullable open string linked to Twilio's usage
   category documentation rather than a closed VoiceML enum.
+- Conference update no longer requires `Status`; the generated request keeps
+  `Status=completed` as its body.
+- Queue `MaxSize` is 1 to 5000, defaulting to 1000 when omitted.
+- `Application.public_application_connect_enabled` is a nullable response
+  field.
+
+### Fixed
+- Bruno JSON request bodies are indented inside their `body:json` block, so
+  the Assistants create and update requests parse in Bruno.
 - README, Postman, and Bruno current version metadata is 0.9.7.
 
 ## [0.9.4] - 2026-11-04

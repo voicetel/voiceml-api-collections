@@ -384,6 +384,11 @@ const BODY_TEMPLATE_OVERRIDES = {
     RequireMatchingInputs: '',
     Confirmation: false,
   },
+  // Status is optional since AnnounceUrl became an alternative; without this
+  // template the schema defaults yield AnnounceMethod alone, which is refused.
+  'conferences.update': {
+    Status: 'completed',
+  },
   'payments.update': {
     IdempotencyKey: '',
     StatusCallback: '',
@@ -734,7 +739,8 @@ function bruQueryBlock(query) {
   const lines = ['query {'];
   for (const q of query) {
     const prefix = q.disabled ? '~' : '';
-    lines.push(`  ${prefix}${q.key}: ${escapeBruValue(q.value)}`);
+    const value = escapeBruValue(q.value);
+    lines.push(`  ${prefix}${q.key}:${value ? ` ${value}` : ''}`);
   }
   lines.push('}');
   return lines.join('\n');
@@ -745,7 +751,8 @@ function bruHeaderBlock(headers) {
   const lines = ['headers {'];
   for (const h of headers) {
     const prefix = h.disabled ? '~' : '';
-    lines.push(`  ${prefix}${h.key}: ${escapeBruValue(h.value)}`);
+    const value = escapeBruValue(h.value);
+    lines.push(`  ${prefix}${h.key}:${value ? ` ${value}` : ''}`);
   }
   lines.push('}');
   return lines.join('\n');
@@ -847,7 +854,13 @@ for (const { folder, opId, method, path, item: pathItem, op, hostOverride } of o
     lines.push('}');
     blocks.push(lines.join('\n'));
   } else if (hasBody) {
-    blocks.push(`body:json {\n${JSON.stringify(bodyExample.value, null, 2)}\n}`);
+    // Bruno block contents are indented two spaces; a flush-left closing
+    // brace of the JSON would otherwise end the block early.
+    const json = JSON.stringify(bodyExample.value, null, 2)
+      .split('\n')
+      .map((line) => `  ${line}`)
+      .join('\n');
+    blocks.push(`body:json {\n${json}\n}`);
   }
 
   blocks.push(`docs {\n${descriptionFor(op, method, path, opId)}\n}`);
@@ -924,7 +937,7 @@ const prodEnv = [
   '  baseUrl: https://voiceml.voicetel.com',
   '  conversationsBaseUrl: https://conversations.voicetel.com',
   '  messagingBaseUrl: https://messaging.voicetel.com',
-  '  accountSid: ',
+  '  accountSid:',
   '}',
   '',
   'vars:secret [',

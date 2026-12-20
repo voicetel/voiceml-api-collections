@@ -18,16 +18,19 @@ params:path {
 
 headers {
   Content-Type: application/x-www-form-urlencoded
-  ~Idempotency-Key: 
+  ~Idempotency-Key:
 }
 
 body:form-urlencoded {
+  AnnounceMethod: POST
+  HoldMethod: GET
 }
 
 docs {
-**Mute, unmute or coach with a participant**
-Twilio's `HoldUrl` (custom hold-music URL) and `AnnounceUrl` are
-not yet implemented.
+**Update a participant**
+Mute, hold, coach, announce to, or change the exit behaviour of a
+participant. `WaitUrl` and `WaitMethod` are not implemented on
+update.
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
