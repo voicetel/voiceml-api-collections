@@ -1282,7 +1282,7 @@ components:
       type: object
       required: [sid, friendly_name, date_created, date_updated]
       properties:
-        sid:           { type: string, example: "SKaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+        sid:           { type: [string, "null"], example: "SKaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
         friendly_name: { type: [string, "null"], example: "softphone signing" }
         date_created:  { type: [string, "null"], format: date-time-rfc-2822 }
         date_updated:  { type: [string, "null"], format: date-time-rfc-2822 }
@@ -1295,7 +1295,7 @@ components:
         - type: object
           required: [secret]
           properties:
-            secret: { type: string, description: "The key's secret. Shown here alone and never again: store it now." }
+            secret: { type: [string, "null"], description: "The key's secret. Shown here alone and never again: store it now." }
 
     KeyList:
       type: object
@@ -1730,18 +1730,18 @@ components:
       type: object
       required: [sid, account_sid, api_version, to, from, body, status, num_segments, num_media, direction, date_created, date_updated, uri]
       properties:
-        sid:                     { type: string, pattern: '^SM[0-9a-f]{32}$', example: "SM0123456789abcdef0123456789abcdef" }
-        account_sid:             { type: string }
-        api_version:             { type: string }
-        to:                      { type: string, description: "Destination phone number in E.164 form. On an `outbound-reply` row created by a messaging-TwiML `<Redirect>` to a SIP endpoint, this is the target `sip:`/`sips:` URI instead." }
-        from:                    { type: string, description: "Source phone number; falls back to the tenant's configured default sender if omitted." }
-        body:                    { type: string, description: "Message text. Empty string after a redaction update." }
+        sid:                     { type: [string, "null"], pattern: '^(SM|MM)[0-9a-fA-F]{32}$', example: "SM0123456789abcdef0123456789abcdef" }
+        account_sid:             { type: [string, "null"] }
+        api_version:             { type: [string, "null"] }
+        to:                      { type: [string, "null"], description: "Destination phone number in E.164 form. On an `outbound-reply` row created by a messaging-TwiML `<Redirect>` to a SIP endpoint, this is the target `sip:`/`sips:` URI instead." }
+        from:                    { type: [string, "null"], description: "Source phone number; falls back to the tenant's configured default sender if omitted." }
+        body:                    { type: [string, "null"], description: "Message text. Empty string after a redaction update." }
         status:
           type: string
-          enum: [queued, sending, sent, failed, delivered, undelivered, receiving, received, accepted, scheduled, read, canceled]
+          enum: [queued, sending, sent, failed, delivered, undelivered, receiving, received, accepted, scheduled, read, canceled, partially_delivered]
           description: "Production emits `queued`, `sent`, `failed`, `canceled`, `scheduled`, `receiving`, `received`, `delivered`, and `undelivered`; `sending`, `accepted`, and `read` are declared for SDK enum compatibility."
-        num_segments:            { type: string, description: "Per-message segment count as Twilio surfaces it — string-typed wire format." }
-        num_media:               { type: string, description: "Count of media items attached to the message (#473), string-typed per Twilio. '0' for SMS-only messages." }
+        num_segments:            { type: [string, "null"], description: "Per-message segment count as Twilio surfaces it — string-typed wire format." }
+        num_media:               { type: [string, "null"], description: "Count of media items attached to the message (#473), string-typed per Twilio. '0' for SMS-only messages." }
         direction:
           type: string
           enum: [outbound-api, outbound-call, outbound-reply, inbound]
@@ -1751,12 +1751,12 @@ components:
         error_code:              { type: [integer, "null"], description: "Twilio-compatible error taxonomy. 21609 = gateway not configured; 30001 = upstream gateway failure, queue-overflow expiry, or a failed SIP MESSAGE hand-off." }
         error_message:           { type: [string, "null"], description: "Sanitised — never contains upstream URL or credentials." }
         messaging_service_sid:   { type: [string, "null"] }
-        date_created:            { type: string, format: date-time-rfc-2822 }
-        date_updated:            { type: string, format: date-time-rfc-2822 }
+        date_created:            { type: [string, "null"], format: date-time-rfc-2822 }
+        date_updated:            { type: [string, "null"], format: date-time-rfc-2822 }
         date_sent:               { type: [string, "null"], format: date-time-rfc-2822 }
-        uri:                     { type: string }
+        uri:                     { type: [string, "null"] }
         subresource_uris:
-          type: object
+          type: [object, "null"]
           properties:
             media:    { type: string }
             feedback: { type: string }
@@ -1779,13 +1779,13 @@ components:
       type: object
       required: [sid, account_sid, parent_sid, content_type, date_created, date_updated, uri]
       properties:
-        sid:          { type: string, pattern: '^ME[0-9a-f]{32}$', example: "ME0123456789abcdef0123456789abcdef", description: "Media item SID (ME + 32 hex)." }
-        account_sid:  { type: string }
-        parent_sid:   { type: string, description: "The Message SID this media item is attached to (SM/MM)." }
+        sid:          { type: [string, "null"], pattern: '^ME[0-9a-f]{32}$', example: "ME0123456789abcdef0123456789abcdef", description: "Media item SID (ME + 32 hex)." }
+        account_sid:  { type: [string, "null"] }
+        parent_sid:   { type: [string, "null"], description: "The Message SID this media item is attached to (SM/MM)." }
         content_type: { type: [string, "null"], description: "MIME type of the media (image/jpeg, image/png, …). Null when unknown at send time." }
-        date_created: { type: string, format: date-time-rfc-2822 }
-        date_updated: { type: string, format: date-time-rfc-2822 }
-        uri:          { type: string, description: "URI of this Media resource, relative to the API host." }
+        date_created: { type: [string, "null"], format: date-time-rfc-2822 }
+        date_updated: { type: [string, "null"], format: date-time-rfc-2822 }
+        uri:          { type: [string, "null"], description: "URI of this Media resource, relative to the API host." }
 
     MediaList:
       type: object
@@ -2052,12 +2052,12 @@ components:
         fields (#357). `status` is tracked server-side for lifecycle
         management but is intentionally not echoed.
       properties:
-        sid:          { type: string, pattern: '^PK[a-f0-9]{32}$', example: "PK1234567890abcdef1234567890abcdef" }
-        account_sid:  { type: string }
-        call_sid:     { type: string }
-        date_created: { type: string }
-        date_updated: { type: string }
-        uri:          { type: string }
+        sid:          { type: [string, "null"], pattern: '^PK[a-f0-9]{32}$', example: "PK1234567890abcdef1234567890abcdef" }
+        account_sid:  { type: [string, "null"] }
+        call_sid:     { type: [string, "null"] }
+        date_created: { type: [string, "null"] }
+        date_updated: { type: [string, "null"] }
+        uri:          { type: [string, "null"] }
 
     UserDefinedMessageSubscription:
       type: object
@@ -2068,11 +2068,11 @@ components:
         `api.v2010.account.call.user_defined_message_subscription` schema
         (five fields, no `api_version`).
       properties:
-        sid:          { type: string, pattern: '^ZY[a-f0-9]{32}$', example: "ZY1234567890abcdef1234567890abcdef" }
-        account_sid:  { type: string }
-        call_sid:     { type: string }
-        date_created: { type: string }
-        uri:          { type: string }
+        sid:          { type: [string, "null"], pattern: '^ZY[a-f0-9]{32}$', example: "ZY1234567890abcdef1234567890abcdef" }
+        account_sid:  { type: [string, "null"] }
+        call_sid:     { type: [string, "null"] }
+        date_created: { type: [string, "null"] }
+        uri:          { type: [string, "null"] }
 
     CallTranscription:
       type: object
@@ -2108,20 +2108,20 @@ components:
         request of its own (the 32650/32651 transcription refusals),
         as on Twilio (#229).
       properties:
-        sid:            { type: string, pattern: '^NO[a-f0-9]{32}$' }
-        account_sid:    { type: string }
-        call_sid:       { type: string }
+        sid:            { type: [string, "null"], pattern: '^NO[a-f0-9]{32}$' }
+        account_sid:    { type: [string, "null"] }
+        call_sid:       { type: [string, "null"] }
         api_version: { type: [string, "null"]}
-        error_code:     { type: string }
-        log:            { type: string, description: "Twilio renders this numeric field as a string on the wire (\"0\"/\"1\")." }
-        message_date:   { type: string }
+        error_code:     { type: [string, "null"] }
+        log:            { type: [string, "null"], description: "Twilio renders this numeric field as a string on the wire (\"0\"/\"1\")." }
+        message_date:   { type: [string, "null"] }
         message_text: { type: [string, "null"]}
-        more_info:      { type: string }
-        request_method: { type: [string, "null"]}
+        more_info:      { type: [string, "null"] }
+        request_method: { type: [string, "null"], enum: [GET, POST, null] }
         request_url: { type: [string, "null"]}
-        uri:            { type: string }
-        date_created:   { type: string }
-        date_updated:   { type: string }
+        uri:            { type: [string, "null"] }
+        date_created:   { type: [string, "null"] }
+        date_updated:   { type: [string, "null"] }
 
     CallEvent:
       type: object
@@ -2133,14 +2133,14 @@ components:
         resource has no fetch-by-id operation.
       properties:
         request:
-          type: object
+          type: [object, "null"]
           required: [method, parameters, url]
           properties:
             method:     { type: string }
             parameters: { type: object, additionalProperties: { type: string } }
             url:        { type: string }
         response:
-          type: object
+          type: [object, "null"]
           required: [content_type, date_created, request_duration, response_body, response_code]
           properties:
             content_type:     { type: string }
@@ -2158,21 +2158,21 @@ components:
         delete only. `transcription_text` is JSON `null` until `status`
         reaches `completed`.
       properties:
-        sid:                { type: string, pattern: '^TR[a-f0-9]{32}$', example: "TR1234567890abcdef1234567890abcdef" }
-        account_sid:        { type: string }
+        sid:                { type: [string, "null"], pattern: '^TR[a-f0-9]{32}$', example: "TR1234567890abcdef1234567890abcdef" }
+        account_sid:        { type: [string, "null"] }
         status:
           type: string
           enum: [in-progress, completed, failed]
-        recording_sid:      { type: string, pattern: '^RE[a-f0-9]{32}$' }
-        duration:           { type: string, description: "Recording duration in whole seconds (string, per Twilio)." }
+        recording_sid:      { type: [string, "null"], pattern: '^RE[a-f0-9]{32}$' }
+        duration:           { type: [string, "null"], description: "Recording duration in whole seconds (string, per Twilio)." }
         transcription_text: { type: [string, "null"] }
-        type:               { type: string, enum: [fast] }
-        price:              { type: string }
-        price_unit:         { type: string }
-        api_version:        { type: string }
-        uri:                { type: string }
-        date_created:       { type: string }
-        date_updated:       { type: string }
+        type:               { type: [string, "null"], enum: [fast, null] }
+        price:              { type: [string, "null"] }
+        price_unit:         { type: [string, "null"] }
+        api_version:        { type: [string, "null"] }
+        uri:                { type: [string, "null"] }
+        date_created:       { type: [string, "null"] }
+        date_updated:       { type: [string, "null"] }
 
     Error:
       type: object
@@ -3704,12 +3704,12 @@ components:
         downstream analytics surface.
       required: [account_sid, message_sid, outcome, date_created, date_updated, uri]
       properties:
-        account_sid:  { type: string, pattern: '^AC[0-9a-fA-F]{32}$' }
-        message_sid:  { type: string, pattern: '^(SM|MM)[0-9a-fA-F]{32}$' }
+        account_sid:  { type: [string, "null"], pattern: '^AC[0-9a-fA-F]{32}$' }
+        message_sid:  { type: [string, "null"], pattern: '^(SM|MM)[0-9a-fA-F]{32}$' }
         outcome:      { type: string, enum: [confirmed, unconfirmed] }
-        date_created: { type: string, format: date-time-rfc-2822 }
-        date_updated: { type: string, format: date-time-rfc-2822 }
-        uri:          { type: string }
+        date_created: { type: [string, "null"], format: date-time-rfc-2822 }
+        date_updated: { type: [string, "null"], format: date-time-rfc-2822 }
+        uri:          { type: [string, "null"] }
     MonitorV1Alert:
       type: object
       description: |
