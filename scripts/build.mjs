@@ -854,7 +854,13 @@ for (const { folder, opId, method, path, item: pathItem, op, hostOverride } of o
     lines.push('}');
     blocks.push(lines.join('\n'));
   } else if (hasBody) {
-    blocks.push(`body:json {\n${JSON.stringify(bodyExample.value, null, 2)}\n}`);
+    // Bruno block contents are indented two spaces; a flush-left closing
+    // brace of the JSON would otherwise end the block early.
+    const json = JSON.stringify(bodyExample.value, null, 2)
+      .split('\n')
+      .map((line) => `  ${line}`)
+      .join('\n');
+    blocks.push(`body:json {\n${json}\n}`);
   }
 
   blocks.push(`docs {\n${descriptionFor(op, method, path, opId)}\n}`);

@@ -30,6 +30,10 @@
 - Queue `MaxSize` is 1 to 5000, defaulting to 1000 when omitted.
 - `Application.public_application_connect_enabled` is a nullable response
   field.
+
+### Fixed
+- Bruno JSON request bodies are indented inside their `body:json` block, so
+  the Assistants create and update requests parse in Bruno.
 - README, Postman, and Bruno current version metadata is 0.9.7.
 
 ## [0.9.4] - 2026-11-04
