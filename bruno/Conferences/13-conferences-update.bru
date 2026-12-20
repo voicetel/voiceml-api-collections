@@ -17,7 +17,7 @@ params:path {
 
 headers {
   Content-Type: application/x-www-form-urlencoded
-  ~Idempotency-Key: 
+  ~Idempotency-Key:
 }
 
 body:form-urlencoded {
@@ -25,10 +25,11 @@ body:form-urlencoded {
 }
 
 docs {
-**End an active conference**
-v1 supports only `Status=completed` — kicks every participant
-and tears down the room. Twilio's other update fields
-(`Announce*`) are not yet implemented.
+**End a conference or announce to it**
+`Status=completed` ends the conference and removes every
+participant. Without `Status`, `AnnounceUrl` plays an announcement
+to everyone in a conference that has started. A request with
+neither is refused (400, 31400).
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
