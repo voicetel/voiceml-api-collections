@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.8] - 2026-12-20
+
+### Changed
+- Canonical OpenAPI snapshot 0.9.8. `PricingV1PhoneNumberCountry` fields
+  (`country`, `iso_country`, `phone_number_prices`, `price_unit`, `url`) are
+  nullable: an IsoCountry with no pricing data answers 200 with an all-null
+  body. Request definitions are unchanged; all 346 operationIds remain covered
+  in both collections.
+- README, Postman, and Bruno current version metadata is 0.9.8.
+
 ## [0.9.7] - 2026-12-20
 
 ### Added

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.7"
+  version: "0.9.8"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -2528,11 +2528,14 @@ components:
       type: object
       required: [country, iso_country, phone_number_prices, price_unit, url]
       properties:
-        country:             { type: string }
-        iso_country:         { type: string, pattern: '^[A-Z]{2}$' }
-        phone_number_prices: { type: array, items: { $ref: '#/components/schemas/PricingPhoneNumberPrice' } }
-        price_unit:          { type: string }
-        url:                 { type: string }
+        # Every field null for an IsoCountry with no data (live
+        # pricing.twilio.com 2026-12-20, #721): Twilio answers 200 with
+        # the all-null body rather than a 404.
+        country:             { type: [string, "null"] }
+        iso_country:         { type: [string, "null"], pattern: '^[A-Z]{2}$' }
+        phone_number_prices: { type: [array, "null"], items: { $ref: '#/components/schemas/PricingPhoneNumberPrice' } }
+        price_unit:          { type: [string, "null"] }
+        url:                 { type: [string, "null"], format: uri }
 
     PricingVoiceCountryV2:
       type: object
