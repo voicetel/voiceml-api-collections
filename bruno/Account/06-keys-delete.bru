@@ -1,0 +1,27 @@
+meta {
+  name: Account keys.delete
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys/:Sid.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  Sid: <Sid>
+}
+
+docs {
+**Delete a Key**
+Deleting a key invalidates every access token signed with its secret.
+
+Returns **204 No Content** on success — no response body.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `keys.delete`
+}

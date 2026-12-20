@@ -20,18 +20,18 @@ headers {
 }
 
 body:form-urlencoded {
-  To: 
-  From: 
-  Body: 
-  MessagingServiceSid: 
-  StatusCallback: 
+  To:
+  From:
+  Body:
+  MessagingServiceSid:
+  StatusCallback:
 }
 
 docs {
 **Send an SMS or MMS**
 Sends `Body` to `To` via the configured SMS provider. When one
 or more `MediaUrl` values are supplied the message is an MMS,
-dispatched through the tenant's configured MMS provider
+dispatched through the tenant's configured MMS provider (#473)
 and `Body` becomes optional. When the provider is not configured
 the row is still persisted with status=failed and
 error_code=21609 so the integrator can introspect the rejection

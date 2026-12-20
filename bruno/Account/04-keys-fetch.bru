@@ -1,0 +1,25 @@
+meta {
+  name: Account keys.fetch
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys/:Sid.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  Sid: <Sid>
+}
+
+docs {
+**Fetch a Key**
+The key without its secret, which is shown only when the key is created.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `keys.fetch`
+}

@@ -1,0 +1,31 @@
+meta {
+  name: SIP sip_ip_access_control_lists.create
+  type: http
+  seq: 39
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/IpAccessControlLists.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Create a SIP IpAccessControlList**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `sip_ip_access_control_lists.create`
+}

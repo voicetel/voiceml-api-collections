@@ -1,15 +1,15 @@
 {
   "info": {
-    "_postman_id": "voiceml-api-v0-9-4",
-    "name": "VoiceML API (v0.9.4)",
-    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.4** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.7/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
+    "_postman_id": "voiceml-api-v0-9-6",
+    "name": "VoiceML API (v0.9.6)",
+    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.6** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "contact": {
       "name": "VoiceTel",
       "email": "support@voicetel.com",
       "url": "https://voicetel.com"
     },
-    "version": "0.9.4"
+    "version": "0.9.6"
   },
   "auth": {
     "type": "basic",
@@ -55,7 +55,215 @@
                 }
               ]
             },
-            "description": "**Fetch the account balance**\nReturns the account's current balance. VoiceML is operator-billed —\nthere is no per-tenant runtime balance ledger — so the balance is\nreported as a static zero in the account's currency. The response\nis migration-compatible with the Balance resource of the compatible API.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `balance.fetch`"
+            "description": "**Fetch the account balance**\nReturns the account's current balance. VoiceML is operator-billed —\nthere is no per-tenant runtime balance ledger — so the balance is\nreported as a static zero in the account's currency. The response\nmirrors Twilio's Balance resource exactly.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `balance.fetch`"
+          },
+          "response": []
+        },
+        {
+          "name": "Account · keys.list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys.json?Page=&PageSize=&PageToken=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Keys.json"
+              ],
+              "query": [
+                {
+                  "key": "Page",
+                  "value": "",
+                  "description": "Zero-based page index.",
+                  "disabled": true
+                },
+                {
+                  "key": "PageSize",
+                  "value": "",
+                  "description": "Page size. Max 1000; default 50.",
+                  "disabled": true
+                },
+                {
+                  "key": "PageToken",
+                  "value": "",
+                  "description": "The page token. This is provided by the API.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                }
+              ]
+            },
+            "description": "**List Keys for the account (paged, by date updated)**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `keys.list`"
+          },
+          "response": []
+        },
+        {
+          "name": "Account · keys.create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Optional replay key for POST requests. After a completed request\nreturns a 2xx, 3xx, or 4xx response, a subsequent request with\nthe same key and identical body bytes can replay that response\nfor up to 24 hours. Reusing a cached key with a different body\nreturns 409 (error code 20040). Use a distinct key for each\nlogical operation: keys are scoped to the account, not the URL.\nReplay state is local to the serving instance and is not\npersisted across restarts or shared between instances.\nConcurrent requests are not reserved or coalesced, so this\nheader alone does not guarantee safe retries or exactly-once\nexecution. Authentication is checked before replay; after key\nrotation, the previous API key cannot retrieve a cached result.\n",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Keys.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                }
+              ]
+            },
+            "description": "**Create a Key**\nA Standard API key: the pair of an `SK` identifier and a secret. The\npair is a Basic-auth credential for this API, and the secret signs the\naccess tokens that authenticate RTC SDK clients. The secret is\nreturned by this operation alone and cannot be recovered: store it.\nDeleting the key later invalidates every access token signed with it.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `keys.create`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Account · keys.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys/:Sid.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Keys",
+                ":Sid.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "Sid",
+                  "value": "<Sid>",
+                  "description": "Path parameter: Sid"
+                }
+              ]
+            },
+            "description": "**Fetch a Key**\nThe key without its secret, which is shown only when the key is created.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `keys.fetch`"
+          },
+          "response": []
+        },
+        {
+          "name": "Account · keys.update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Optional replay key for POST requests. After a completed request\nreturns a 2xx, 3xx, or 4xx response, a subsequent request with\nthe same key and identical body bytes can replay that response\nfor up to 24 hours. Reusing a cached key with a different body\nreturns 409 (error code 20040). Use a distinct key for each\nlogical operation: keys are scoped to the account, not the URL.\nReplay state is local to the serving instance and is not\npersisted across restarts or shared between instances.\nConcurrent requests are not reserved or coalesced, so this\nheader alone does not guarantee safe retries or exactly-once\nexecution. Authentication is checked before replay; after key\nrotation, the previous API key cannot retrieve a cached result.\n",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys/:Sid.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Keys",
+                ":Sid.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "Sid",
+                  "value": "<Sid>",
+                  "description": "Path parameter: Sid"
+                }
+              ]
+            },
+            "description": "**Update a Key (partial — only a set FriendlyName is touched)**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `keys.update`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Account · keys.delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys/:Sid.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Keys",
+                ":Sid.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "Sid",
+                  "value": "<Sid>",
+                  "description": "Path parameter: Sid"
+                }
+              ]
+            },
+            "description": "**Delete a Key**\nDeleting a key invalidates every access token signed with its secret.\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `keys.delete`"
           },
           "response": []
         },
@@ -160,13 +368,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -324,17 +532,7 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "To",
-                  "value": "",
-                  "type": "text"
-                },
-                {
-                  "key": "From",
-                  "value": "",
-                  "type": "text"
-                },
-                {
-                  "key": "Method",
+                  "key": "AsyncAmdStatusCallbackMethod",
                   "value": "POST",
                   "type": "text"
                 },
@@ -344,12 +542,12 @@
                   "type": "text"
                 },
                 {
-                  "key": "StatusCallbackMethod",
-                  "value": "POST",
+                  "key": "From",
+                  "value": "",
                   "type": "text"
                 },
                 {
-                  "key": "AsyncAmdStatusCallbackMethod",
+                  "key": "Method",
                   "value": "POST",
                   "type": "text"
                 },
@@ -364,8 +562,18 @@
                   "type": "text"
                 },
                 {
+                  "key": "StatusCallbackMethod",
+                  "value": "POST",
+                  "type": "text"
+                },
+                {
                   "key": "Timeout",
                   "value": "60",
+                  "type": "text"
+                },
+                {
+                  "key": "To",
+                  "value": "",
                   "type": "text"
                 }
               ]
@@ -424,7 +632,7 @@
                 }
               ]
             },
-            "description": "**List per-call lifecycle events**\nTwilio's fine-grained per-call event stream. Real\neventlog-backed resource: one row per REST request/response\nagainst this call (create + each update), recorded by\n`recordCallEvent`.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callEvents.list`"
+            "description": "**List per-call lifecycle events (#15)**\nTwilio's fine-grained per-call event stream. Real\neventlog-backed resource: one row per REST request/response\nagainst this call (create + each update), recorded by\n`recordCallEvent`.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callEvents.list`"
           },
           "response": []
         },
@@ -503,7 +711,7 @@
                 }
               ]
             },
-            "description": "**List per-call notifications**\nTwilio's per-call alert log. Real eventlog-backed resource:\nrows are emitted whenever the TwiML document fetch or parse\nfails (`recordTwiMLNotification`), using Twilio's own\nerror-dictionary codes (11200 HTTP retrieval failure, 12100\ndocument parse failure).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callNotifications.list`"
+            "description": "**List per-call notifications (#15)**\nTwilio's per-call alert log. Real eventlog-backed resource:\nrows are emitted whenever the TwiML document fetch or parse\nfails (`recordTwiMLNotification`), using Twilio's own\nerror-dictionary codes (11200 HTTP retrieval failure, 12100\ndocument parse failure).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callNotifications.list`"
           },
           "response": []
         },
@@ -544,7 +752,7 @@
                 }
               ]
             },
-            "description": "**Fetch a per-call notification**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callNotifications.fetch`"
+            "description": "**Fetch a per-call notification (#15)**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callNotifications.fetch`"
           },
           "response": []
         },
@@ -590,7 +798,7 @@
                 }
               ]
             },
-            "description": "**Start a <Pay> session on an existing call (REST equivalent of `<Pay>` TwiML)**\nInitiates a PCI Pay session against the live call leg. Mirrors\nthe TwiML `<Pay>` verb's parser + state machine; every\nattribute below is accepted and validated. The runtime\n(Stripe charge / tokenize) is currently gated; until it is\nwired, both surfaces accept and log without invoking the\nStripe connector.\n\nPer-tenant BYO is binding: the tenant's account row must have\n`pay_enabled = true` AND `stripe_secret_key` set (admin\nopt-in). No server-level Stripe key fallback — multi-tenancy\ndemands no fallback.\n\n`IdempotencyKey` is accepted and persisted on the row for\ndiagnostic visibility; replay dedup is NOT enforced today.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `payments.create`",
+            "description": "**Start a <Pay> session on an existing call (REST equivalent of `<Pay>` TwiML)**\nInitiates an agent-assisted PCI Pay session against the live\ncall leg, mirroring Twilio's payment-resource contract\n(fetched 2026-11-05): `IdempotencyKey` and `StatusCallback`\nare REQUIRED — a missing one answers 400 20001 \"Missing\nrequired parameter <name> in the post body\", and that check\nruns before the call lookup (live-captured order, #357). A\nrepeated create with the same IdempotencyKey replays the\noriginal payment resource.\n\nPer-tenant BYO is binding: the tenant's account row must have\n`pay_enabled = true` AND `stripe_secret_key` set (admin\nopt-in); otherwise every Payments request answers Twilio's\nlive 403 31403 \"Extension not enabled for this account\". No\nserver-level Stripe key fallback — multi-tenancy demands no\nfallback.\n\nThe runtime drives the live leg: Capture steps prompt + DTMF\ncapture through FreeSWITCH, Status=complete settles through\nthe tenant's Stripe connector (tokenize or charge), and every\nstep's outcome is delivered to the request's StatusCallback.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `payments.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -737,7 +945,7 @@
                 }
               ]
             },
-            "description": "**Update a Pay session — Status=complete or Status=cancel**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `payments.update`",
+            "description": "**Update a Pay session — Capture a field, or Status=complete/cancel**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `payments.update`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -1209,13 +1417,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "Url",
-                  "value": "",
+                  "key": "StatusCallbackMethod",
+                  "value": "POST",
                   "type": "text"
                 },
                 {
-                  "key": "StatusCallbackMethod",
-                  "value": "POST",
+                  "key": "Url",
+                  "value": "",
                   "type": "text"
                 }
               ]
@@ -1286,7 +1494,7 @@
           "response": []
         },
         {
-          "name": "Calls · Create transcription",
+          "name": "Calls · transcriptions.create",
           "request": {
             "method": "POST",
             "header": [
@@ -1327,7 +1535,7 @@
                 }
               ]
             },
-            "description": "**Start real-time transcription on the call (REST equivalent of `<Start><Transcription>`)**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callTranscriptions.create`",
+            "description": "**Start real-time transcription on the call (REST equivalent of `<Start><Transcription>`)**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `transcriptions.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -1347,7 +1555,7 @@
           "response": []
         },
         {
-          "name": "Calls · Update (stop) transcription",
+          "name": "Calls · transcriptions.update",
           "request": {
             "method": "POST",
             "header": [
@@ -1394,7 +1602,7 @@
                 }
               ]
             },
-            "description": "**Update a transcription — only Status=stopped is meaningful**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `callTranscriptions.update`",
+            "description": "**Update a transcription — only Status=stopped is meaningful**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `transcriptions.update`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -1450,11 +1658,119 @@
                 }
               ]
             },
-            "description": "**Send a user-defined message on a live call (NOT IMPLEMENTED)**\nTwilio's chat-style messages on a live call. Real\nmessage-passing infrastructure (a websocket on the\ncustomer-facing leg) that's out of scope for VoiceML.\nReturns 501 with Twilio code 20501. The empty request body\nschema is declared so codegen tooling emits a method\nsignature consistent with Twilio's SDK.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `userDefinedMessages.create`",
+            "description": "**Send a user-defined message on a live call**\nValidates `Content` presence (400/20001), call state (404/20404 or\n400/21220), JSON-object syntax (400/32702), and non-SDK leg refusals\n(400/400 for PSTN and PUBLIC_SIP calls) identically to Twilio (#406).\nActive Voice SDK `client:` delivery returns 201 with a KX resource and\nan in-dialog JSON MESSAGE to the client (#489).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `userDefinedMessages.create`",
             "body": {
               "mode": "urlencoded",
-              "urlencoded": []
+              "urlencoded": [
+                {
+                  "key": "Content",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Calls · userDefinedMessageSubscriptions.create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "",
+                "description": "Optional replay key for POST requests. After a completed request\nreturns a 2xx, 3xx, or 4xx response, a subsequent request with\nthe same key and identical body bytes can replay that response\nfor up to 24 hours. Reusing a cached key with a different body\nreturns 409 (error code 20040). Use a distinct key for each\nlogical operation: keys are scoped to the account, not the URL.\nReplay state is local to the serving instance and is not\npersisted across restarts or shared between instances.\nConcurrent requests are not reserved or coalesced, so this\nheader alone does not guarantee safe retries or exactly-once\nexecution. Authentication is checked before replay; after key\nrotation, the previous API key cannot retrieve a cached result.\n",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/UserDefinedMessageSubscriptions.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Calls",
+                ":CallSid",
+                "UserDefinedMessageSubscriptions.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "CallSid",
+                  "value": "<CallSid>",
+                  "description": "Path parameter: CallSid"
+                }
+              ]
+            },
+            "description": "**Subscribe to user-defined messages on an active call**\nCreates an active-call `UserDefinedMessageSubscription` (`ZY` SID) for\nreceiving Voice SDK user-defined messages at `Callback` (#406). One\nactive subscription per call leg is permitted; a duplicate create while\nsubscribed answers 400 (\"Session already exist with same name\").\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `userDefinedMessageSubscriptions.create`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "Callback",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "Method",
+                  "value": "POST",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calls · userDefinedMessageSubscriptions.delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/UserDefinedMessageSubscriptions/:Sid.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "Calls",
+                ":CallSid",
+                "UserDefinedMessageSubscriptions",
+                ":Sid.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "CallSid",
+                  "value": "<CallSid>",
+                  "description": "Path parameter: CallSid"
+                },
+                {
+                  "key": "Sid",
+                  "value": "<Sid>",
+                  "description": "Path parameter: Sid"
+                }
+              ]
+            },
+            "description": "**Delete an active call's user-defined message subscription**\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `userDefinedMessageSubscriptions.delete`"
           },
           "response": []
         },
@@ -1533,17 +1849,17 @@
                 }
               ]
             },
-            "description": "**Update or terminate a live call**\nThree flows on the same endpoint:\n  * `Status=completed|canceled` — terminate the call.\n  * `Twiml=<inline>` — execute inline TwiML on the live call\n    (wins over `Url` when both are present).\n  * `Url=…` — fetch new TwiML and execute it on the live call\n    (live redirect / hot swap).\nIf `Status` is present alongside any TwiML source, `Status`\nwins. The success response is the full Call resource — same\nshape `GET` returns — so SDK deserialisers round-trip.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `calls.update`",
+            "description": "**Update or terminate a live call**\nThree flows on the same endpoint (mirrors Twilio):\n  * `Status=completed|canceled` — terminate the call.\n  * `Twiml=<inline>` — execute inline TwiML on the live call\n    (wins over `Url` when both are present).\n  * `Url=…` — fetch new TwiML and execute it on the live call\n    (live redirect / hot swap).\nIf `Status` is present alongside any TwiML source, `Status`\nwins. The success response is the full Call resource — same\nshape `GET` returns — so SDK deserialisers round-trip.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `calls.update`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "Method",
+                  "key": "FallbackMethod",
                   "value": "POST",
                   "type": "text"
                 },
                 {
-                  "key": "FallbackMethod",
+                  "key": "Method",
                   "value": "POST",
                   "type": "text"
                 }
@@ -1654,7 +1970,7 @@
                 }
               ]
             },
-            "description": "**List account notifications**\nAccount-wide notification log. Real eventlog-backed resource\n(see callNotifications.list); this is the account-scoped view\nacross all calls.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `notifications.list`"
+            "description": "**List account notifications (#15)**\nAccount-wide notification log. Real eventlog-backed resource\n(see callNotifications.list); this is the account-scoped view\nacross all calls.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `notifications.list`"
           },
           "response": []
         },
@@ -1688,7 +2004,7 @@
                 }
               ]
             },
-            "description": "**Fetch an account notification**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `notifications.fetch`"
+            "description": "**Fetch an account notification (#15)**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `notifications.fetch`"
           },
           "response": []
         }
@@ -1724,43 +2040,43 @@
                 {
                   "key": "Status",
                   "value": "",
-                  "description": "Filter to conferences in this lifecycle state. VoiceML conferences are only ever `in-progress` (rooms vanish when the last participant leaves), so filtering by `init` or `completed` returns an empty list.",
+                  "description": "Filter to conferences in this lifecycle state. VoiceML conferences are `in-progress` or `completed`; `init` returns an empty list.",
                   "disabled": true
                 },
                 {
                   "key": "DateCreated",
                   "value": "",
-                  "description": "Twilio-compatible parameter. VoiceML's conference list is a live query with no historical store — accepted but does not narrow the result set.",
+                  "description": "Conferences that began on this day (UTC).",
                   "disabled": true
                 },
                 {
                   "key": "DateCreated<",
                   "value": "",
-                  "description": "Twilio-compatible date filter — accept-but-no-op on live conference list.",
+                  "description": "Conferences that began before this time.",
                   "disabled": true
                 },
                 {
                   "key": "DateCreated>",
                   "value": "",
-                  "description": "Twilio-compatible date filter — accept-but-no-op on live conference list.",
+                  "description": "Conferences that began after this time.",
                   "disabled": true
                 },
                 {
                   "key": "DateUpdated",
                   "value": "",
-                  "description": "Twilio-compatible date filter — accept-but-no-op on live conference list.",
+                  "description": "Conferences last updated on this day (UTC); for an ended one, when it ended.",
                   "disabled": true
                 },
                 {
                   "key": "DateUpdated<",
                   "value": "",
-                  "description": "Twilio-compatible date filter — accept-but-no-op on live conference list.",
+                  "description": "Conferences last updated before this time.",
                   "disabled": true
                 },
                 {
                   "key": "DateUpdated>",
                   "value": "",
-                  "description": "Twilio-compatible date filter — accept-but-no-op on live conference list.",
+                  "description": "Conferences last updated after this time.",
                   "disabled": true
                 },
                 {
@@ -1790,7 +2106,7 @@
                 }
               ]
             },
-            "description": "**List active conferences for the account**\nReturns conferences currently active for this tenant. Live\nquery — no caching, always reflects state at request time.\nConferences appear once a first participant joins (typically\nvia TwiML `<Dial><Conference>`) and disappear as soon as the\nlast participant leaves.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conferences.list`"
+            "description": "**List the account's conferences**\nConferences in progress and ended ones, newest first. A\nconference appears with its first participant, also one added\nover the API whose call has not been answered yet. Ended ones\nare kept as long as the account's calls.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conferences.list`"
           },
           "response": []
         },
@@ -1914,12 +2230,22 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "From",
-                  "value": "",
+                  "key": "ConferenceStatusCallbackEvent",
+                  "value": "start end",
                   "type": "text"
                 },
                 {
-                  "key": "To",
+                  "key": "ConferenceStatusCallbackMethod",
+                  "value": "POST",
+                  "type": "text"
+                },
+                {
+                  "key": "EndConferenceOnExit",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "From",
                   "value": "",
                   "type": "text"
                 },
@@ -1929,18 +2255,8 @@
                   "type": "text"
                 },
                 {
-                  "key": "EndConferenceOnExit",
-                  "value": "false",
-                  "type": "text"
-                },
-                {
-                  "key": "ConferenceStatusCallbackMethod",
-                  "value": "POST",
-                  "type": "text"
-                },
-                {
-                  "key": "ConferenceStatusCallbackEvent",
-                  "value": "start end",
+                  "key": "To",
+                  "value": "",
                   "type": "text"
                 }
               ]
@@ -2037,7 +2353,7 @@
                 }
               ]
             },
-            "description": "**Mute / unmute / hold a participant**\nAt least one of `Muted` or `Hold` must be set. Twilio's\n`HoldUrl` (custom hold-music URL) and `AnnounceUrl` are\nnot yet implemented.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `participants.update`",
+            "description": "**Mute, unmute or coach with a participant**\nTwilio's `HoldUrl` (custom hold-music URL) and `AnnounceUrl` are\nnot yet implemented.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `participants.update`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": []
@@ -2562,7 +2878,7 @@
                 }
               ]
             },
-            "description": "**Send an SMS or MMS**\nSends `Body` to `To` via the configured SMS provider. When one\nor more `MediaUrl` values are supplied the message is an MMS,\ndispatched through the tenant's configured MMS provider\nand `Body` becomes optional. When the provider is not configured\nthe row is still persisted with status=failed and\nerror_code=21609 so the integrator can introspect the rejection\nthrough GET /Messages/{Sid}.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messages.create`",
+            "description": "**Send an SMS or MMS**\nSends `Body` to `To` via the configured SMS provider. When one\nor more `MediaUrl` values are supplied the message is an MMS,\ndispatched through the tenant's configured MMS provider (#473)\nand `Body` becomes optional. When the provider is not configured\nthe row is still persisted with status=failed and\nerror_code=21609 so the integrator can introspect the rejection\nthrough GET /Messages/{Sid}.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messages.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -2756,7 +3072,7 @@
                 }
               ]
             },
-            "description": "**Fetch a Media item**\nReturns the Media resource JSON by default. A request whose\nAccept header asks for the media bytes (e.g. `image/*`) receives\na 302 redirect to a short-lived presigned URL for the stored\nbytes, or to the recorded external source URL when bytes are not\nstored locally.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `media.fetch`"
+            "description": "**Fetch a Media item**\nReturns the Media resource JSON by default. A request whose\nAccept header asks for the media bytes (e.g. `image/*`) receives\na 302 redirect to a short-lived presigned URL for the stored\nbytes, or to the recorded external source URL when bytes are not\nstored locally (#473).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `media.fetch`"
           },
           "response": []
         },
@@ -3186,13 +3502,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "Url",
-                  "value": "",
+                  "key": "Method",
+                  "value": "POST",
                   "type": "text"
                 },
                 {
-                  "key": "Method",
-                  "value": "POST",
+                  "key": "Url",
+                  "value": "",
                   "type": "text"
                 }
               ]
@@ -3284,13 +3600,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "Url",
-                  "value": "",
+                  "key": "Method",
+                  "value": "POST",
                   "type": "text"
                 },
                 {
-                  "key": "Method",
-                  "value": "POST",
+                  "key": "Url",
+                  "value": "",
                   "type": "text"
                 }
               ]
@@ -3515,13 +3831,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -3609,13 +3925,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -4008,7 +4324,7 @@
                 }
               ]
             },
-            "description": "**Fetch recording audio (WAV)**\nReturns the captured audio as `audio/wav` with one of three\ndelivery shapes:\n\n  * `200 OK` — local file present (typical shortly after the\n    call ends).\n  * `302 Found` — local file cleaned up but archived to S3;\n    `Location` header points at a short-lived presigned URL.\n  * `410 Gone` — local file gone AND no `s3_key` set\n    (typically: archival not configured + cleanup ran, or\n    archival failed and the WAV was lost).\n\nTenant-scoped: a RecordingSid that belongs to a different\naccount returns `404` with the same shape as a nonexistent\nsid — no enumeration leak.\n\n\nReturns `audio/wav` binary content, or **302** with a presigned S3 URL in `Location`.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `recordings.fetchAudio`"
+            "description": "**Fetch recording audio (WAV)**\nReturns the captured audio as `audio/wav` with one of three\ndelivery shapes:\n\n  * `200 OK` — local file present (typical for the first\n    `RECORDING_LOCAL_GRACE` window after the call ends).\n  * `302 Found` — local file cleaned up but archived to S3;\n    `Location` header points at a presigned URL with TTL\n    `RECORDING_PRESIGN_TTL`.\n  * `410 Gone` — local file gone AND no `s3_key` set\n    (typically: archival not configured + cleanup ran, or\n    archival failed and the WAV was lost).\n\nTenant-scoped: a RecordingSid that belongs to a different\naccount returns `404` with the same shape as a nonexistent\nsid — no enumeration leak.\n\n\nReturns `audio/wav` binary content, or **302** with a presigned S3 URL in `Location`.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `recordings.fetchAudio`"
           },
           "response": []
         },
@@ -4220,7 +4536,7 @@
                 }
               ]
             },
-            "description": "**List DIDs assigned to the authenticated tenant**\nReturns every DID currently bound to the authenticated\naccount. Tenant-scoped — only the caller's own rows are\nreturned; the global admin list endpoint is not part of the public API.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `incomingPhoneNumbers.list`"
+            "description": "**List DIDs assigned to the authenticated tenant**\nReturns every DID currently bound to the authenticated\naccount. Tenant-scoped — only the caller's own rows are\nreturned; the global admin list endpoint is on the private\nlistener and not described here.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `incomingPhoneNumbers.list`"
           },
           "response": []
         },
@@ -4269,13 +4585,13 @@
                   "type": "text"
                 },
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -4363,13 +4679,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -5060,7 +5376,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5134,7 +5450,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5208,7 +5524,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5282,7 +5598,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5356,7 +5672,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5430,7 +5746,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5504,7 +5820,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5578,7 +5894,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5652,7 +5968,7 @@
                 {
                   "key": "IncludeSubaccounts",
                   "value": "",
-                  "description": "Accepted for Twilio-compatible clients; VoiceML accounts have no subaccounts, so the flag does not change the result.",
+                  "description": "Accepted for Twilio compatibility; VoiceML accounts have no subaccounts, so the flag does not change the result.",
                   "disabled": true
                 },
                 {
@@ -5715,7 +6031,7 @@
                 }
               ]
             },
-            "description": "**List Messaging pricing countries**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v1.messaging.countries.list`"
+            "description": "**List Messaging pricing countries**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v1.messaging.countries.list`"
           },
           "response": []
         },
@@ -5770,7 +6086,7 @@
                 }
               ]
             },
-            "description": "**List PhoneNumbers pricing countries**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v1.phoneNumbers.countries.list`"
+            "description": "**List PhoneNumbers pricing countries**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v1.phoneNumbers.countries.list`"
           },
           "response": []
         },
@@ -5825,7 +6141,7 @@
                 }
               ]
             },
-            "description": "**List Voice pricing countries**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v1.voice.countries.list`"
+            "description": "**List Voice pricing countries**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v1.voice.countries.list`"
           },
           "response": []
         },
@@ -5908,7 +6224,7 @@
                 }
               ]
             },
-            "description": "**List Trunking pricing countries**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v2.trunking.countries.list`"
+            "description": "**List Trunking pricing countries**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v2.trunking.countries.list`"
           },
           "response": []
         },
@@ -5936,7 +6252,7 @@
                 }
               ]
             },
-            "description": "**Fetch Trunking pricing for one country**\nVoiceML bills trunking identically to voice (same underlying\nrate); exposed as its own resource for Twilio-compatible clients.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v2.trunking.countries.fetch`"
+            "description": "**Fetch Trunking pricing for one country**\nVoiceML bills trunking identically to voice (same underlying\nrate); exposed as its own resource for Twilio SDK compatibility.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v2.trunking.countries.fetch`"
           },
           "response": []
         },
@@ -5991,7 +6307,7 @@
                 }
               ]
             },
-            "description": "**List Voice pricing countries (v2)**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v2.voice.countries.list`"
+            "description": "**List Voice pricing countries (v2)**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `pricing.v2.voice.countries.list`"
           },
           "response": []
         },
@@ -6260,12 +6576,12 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "Username",
+                  "key": "Password",
                   "value": "",
                   "type": "text"
                 },
                 {
-                  "key": "Password",
+                  "key": "Username",
                   "value": "",
                   "type": "text"
                 }
@@ -6636,13 +6952,13 @@
                   "type": "text"
                 },
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -7660,6 +7976,87 @@
           "response": []
         },
         {
+          "name": "SIP · sip_domain_recording.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/Recording.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "SIP",
+                "Domains",
+                ":DomainSid",
+                "Recording.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "DomainSid",
+                  "value": "<DomainSid>",
+                  "description": "Path parameter: DomainSid"
+                }
+              ]
+            },
+            "description": "**Fetch a SIP Domain's Recording setting (VoiceML extension)**\nVoiceML extension (#306): whether outbound calls the domain's\nregistered devices place are recorded. Twilio SIP Domains have no\nrecording setting; this mirrors Twilio Elastic SIP Trunking's\n`/v1/Trunks/{Sid}/Recording` body and answers exactly. A domain\nthat never set one is `do-not-record` / `do-not-trim`.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_domain_recording.fetch`"
+          },
+          "response": []
+        },
+        {
+          "name": "SIP · sip_domain_recording.update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/Recording.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "SIP",
+                "Domains",
+                ":DomainSid",
+                "Recording.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "DomainSid",
+                  "value": "<DomainSid>",
+                  "description": "Path parameter: DomainSid"
+                }
+              ]
+            },
+            "description": "**Update a SIP Domain's Recording setting (VoiceML extension)**\nUpdates only the fields given; values match case-insensitively.\nNeither field (an empty value counts as absent) is 400 with code\n400 `Mode or Trim must exist in POST this.request.`; a value\noutside the enum is 20001, Mode checked first — Twilio Trunk\nRecording's answers, live 2026-10-24.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_domain_recording.update`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "response": []
+        },
+        {
           "name": "SIP · sip_domains.fetch",
           "request": {
             "method": "GET",
@@ -7741,13 +8138,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -8484,7 +8881,7 @@
                 }
               ]
             },
-            "description": "**List ByocTrunks**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.byocTrunks.list`"
+            "description": "**List ByocTrunks**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.byocTrunks.list`"
           },
           "response": []
         },
@@ -8513,13 +8910,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -8587,13 +8984,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "VoiceUrl",
-                  "value": "https://voiceml.org/your-app/voice.xml",
+                  "key": "VoiceFallbackUrl",
+                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
                   "type": "text"
                 },
                 {
-                  "key": "VoiceFallbackUrl",
-                  "value": "https://voiceml.org/your-app/voice-fallback.xml",
+                  "key": "VoiceUrl",
+                  "value": "https://voiceml.org/your-app/voice.xml",
                   "type": "text"
                 }
               ]
@@ -8651,7 +9048,7 @@
                 }
               ]
             },
-            "description": "**List ConnectionPolicies**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.connectionPolicies.list`"
+            "description": "**List ConnectionPolicies**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.connectionPolicies.list`"
           },
           "response": []
         },
@@ -8805,7 +9202,7 @@
                 }
               ]
             },
-            "description": "**List ConnectionPolicy Targets**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.connectionPolicies.targets.list`"
+            "description": "**List ConnectionPolicy Targets**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.connectionPolicies.targets.list`"
           },
           "response": []
         },
@@ -8964,6 +9361,187 @@
           "response": []
         },
         {
+          "name": "Voice Admin v1 · voice.v1.dialingPermissions.bulkCountryUpdates.create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/DialingPermissions/BulkCountryUpdates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "DialingPermissions",
+                "BulkCountryUpdates"
+              ]
+            },
+            "description": "**Update DialingPermissions for a set of countries**\nApplies every entry or none. Turning a country's low-risk numbers on\nadds its regions to the account's `phone_regions` (US adds US and\nCA, GB adds GB, GG, IM and JE); turning them off removes them. The\nhigh-risk flags are stored per country.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.dialingPermissions.bulkCountryUpdates.create`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "UpdateRequest",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Voice Admin v1 · voice.v1.dialingPermissions.countries.list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/DialingPermissions/Countries?IsoCode=&Continent=&CountryCode=&LowRiskNumbersEnabled=&HighRiskSpecialNumbersEnabled=&HighRiskTollfraudNumbersEnabled=&PageSize=&Page=&PageToken=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "DialingPermissions",
+                "Countries"
+              ],
+              "query": [
+                {
+                  "key": "IsoCode",
+                  "value": "",
+                  "description": "Match one country's ISO code (any case).",
+                  "disabled": true
+                },
+                {
+                  "key": "Continent",
+                  "value": "",
+                  "description": "Match a continent (any case).",
+                  "disabled": true
+                },
+                {
+                  "key": "CountryCode",
+                  "value": "",
+                  "description": "Match a country code, with or without `+`.",
+                  "disabled": true
+                },
+                {
+                  "key": "LowRiskNumbersEnabled",
+                  "value": "",
+                  "description": "`true` matches countries with low-risk numbers on; any other value, off.",
+                  "disabled": true
+                },
+                {
+                  "key": "HighRiskSpecialNumbersEnabled",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "HighRiskTollfraudNumbersEnabled",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "PageSize",
+                  "value": "",
+                  "description": "Rows per page (0 means 50, above 1000 means 1000).",
+                  "disabled": true
+                },
+                {
+                  "key": "Page",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "PageToken",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "**List DialingPermissions Countries**\nTwilio's 218 dialing-permission countries, in ISO-code order, with\nthe authenticated account's permissions. Low-risk is the\naccount's `phone_regions` (any region of the country listed);\nhigh-risk special and toll fraud are what BulkCountryUpdates last\nset (special off and toll fraud matching low-risk until then).\nWithout `PageSize` every match is returned under `page_size` 50.\nPaging, tokens and errors are Twilio's, including its page-token\nquirks.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.dialingPermissions.countries.list`"
+          },
+          "response": []
+        },
+        {
+          "name": "Voice Admin v1 · voice.v1.dialingPermissions.countries.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/DialingPermissions/Countries/:IsoCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "DialingPermissions",
+                "Countries",
+                ":IsoCode"
+              ],
+              "variable": [
+                {
+                  "key": "IsoCode",
+                  "value": "<IsoCode>",
+                  "description": "Path parameter: IsoCode"
+                }
+              ]
+            },
+            "description": "**Fetch a DialingPermissions Country**\nMatches the ISO code in any case; an unknown code is Twilio's 400.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.dialingPermissions.countries.fetch`"
+          },
+          "response": []
+        },
+        {
+          "name": "Voice Admin v1 · voice.v1.dialingPermissions.countries.highRiskSpecialPrefixes.list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/DialingPermissions/Countries/:IsoCode/HighRiskSpecialPrefixes?PageSize=&Page=&PageToken=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "DialingPermissions",
+                "Countries",
+                ":IsoCode",
+                "HighRiskSpecialPrefixes"
+              ],
+              "query": [
+                {
+                  "key": "PageSize",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "Page",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "PageToken",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "IsoCode",
+                  "value": "<IsoCode>",
+                  "description": "Path parameter: IsoCode"
+                }
+              ]
+            },
+            "description": "**List a country's HighRiskSpecialPrefixes**\nTwilio's high-risk special prefixes for the code, in its order. Twilio\nkeeps lists for ZZ (prefixes of no country) and for AC, CA, CN, CU,\nIR, KP, SY and TV, which have no Countries entry.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.dialingPermissions.countries.highRiskSpecialPrefixes.list`"
+          },
+          "response": []
+        },
+        {
           "name": "Voice Admin v1 · voice.v1.ipRecords.list",
           "request": {
             "method": "GET",
@@ -8981,12 +9559,12 @@
                 {
                   "key": "PageSize",
                   "value": "",
-                  "description": "Accepted for compatibility and echoed in meta.page_size (default 50, capped at 1000); does not limit this single-page result.",
+                  "description": "Maximum rows per page (default 50, max 1000).",
                   "disabled": true
                 }
               ]
             },
-            "description": "**List IpRecords**\nList of the authenticated account's IpRecords.\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.ipRecords.list`"
+            "description": "**List IpRecords**\nPaginated list of the authenticated account's IpRecords.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.ipRecords.list`"
           },
           "response": []
         },
@@ -9010,7 +9588,7 @@
                 "IpRecords"
               ]
             },
-            "description": "**Create an IpRecord**\nCreates a Voice v1 IpRecord (a standalone allowed source IP) for\nthe authenticated account. `IpAddress` is required;\n`CidrPrefixLength` defaults to 32 (a single host).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.ipRecords.create`",
+            "description": "**Create an IpRecord (claim-gated — refuses every well-formed address)**\nCreates a Voice v1 IpRecord (a standalone allowed source IP) for\nthe authenticated account. `IpAddress` is required;\n`CidrPrefixLength` defaults to 32 (a single host).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.ipRecords.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -9129,7 +9707,7 @@
                 "Settings"
               ]
             },
-            "description": "**Fetch DialingPermissions Settings**\nReturns the authenticated account's dialing-permissions inheritance\nsetting. Defaults to `false` when never set.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.dialingPermissions.settings.fetch`"
+            "description": "**Fetch DialingPermissions Settings**\nReturns the authenticated account's dialing-permissions inheritance\nsetting. Defaults to `true` when never set, as Twilio answers.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.dialingPermissions.settings.fetch`"
           },
           "response": []
         },
@@ -9184,7 +9762,7 @@
                 }
               ]
             },
-            "description": "**List SourceIpMappings**\nList of the authenticated account's SourceIpMappings.\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.sourceIpMappings.list`"
+            "description": "**List SourceIpMappings**\nPaginated list of the authenticated account's SourceIpMappings.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.sourceIpMappings.list`"
           },
           "response": []
         },
@@ -9335,9 +9913,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration",
+              "raw": "{{baseUrl}}/v1/Configuration",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9359,9 +9937,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration",
+              "raw": "{{baseUrl}}/v1/Configuration",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9382,9 +9960,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration/Addresses?PageSize=",
+              "raw": "{{baseUrl}}/v1/Configuration/Addresses?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9399,7 +9977,7 @@
                 }
               ]
             },
-            "description": "**List Configuration Addresses**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.configuration.addresses.list`"
+            "description": "**List Configuration Addresses**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.configuration.addresses.list`"
           },
           "response": []
         },
@@ -9414,9 +9992,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration/Addresses",
+              "raw": "{{baseUrl}}/v1/Configuration/Addresses",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9429,13 +10007,13 @@
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "Type",
-                  "value": "sms",
+                  "key": "Address",
+                  "value": "",
                   "type": "text"
                 },
                 {
-                  "key": "Address",
-                  "value": "",
+                  "key": "Type",
+                  "value": "sms",
                   "type": "text"
                 }
               ]
@@ -9449,9 +10027,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration/Addresses/:Sid",
+              "raw": "{{baseUrl}}/v1/Configuration/Addresses/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9482,9 +10060,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration/Addresses/:Sid",
+              "raw": "{{baseUrl}}/v1/Configuration/Addresses/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9514,9 +10092,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration/Addresses/:Sid",
+              "raw": "{{baseUrl}}/v1/Configuration/Addresses/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9542,9 +10120,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration/Webhooks",
+              "raw": "{{baseUrl}}/v1/Configuration/Webhooks",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9567,9 +10145,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Configuration/Webhooks",
+              "raw": "{{baseUrl}}/v1/Configuration/Webhooks",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9591,9 +10169,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations?PageSize=",
+              "raw": "{{baseUrl}}/v1/Conversations?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9608,7 +10186,7 @@
                 }
               ]
             },
-            "description": "**List Conversations**\nList of the authenticated account's Conversations.\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.list`"
+            "description": "**List Conversations**\nPaginated list of the authenticated account's Conversations.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.list`"
           },
           "response": []
         },
@@ -9623,9 +10201,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations",
+              "raw": "{{baseUrl}}/v1/Conversations",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9646,9 +10224,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9678,9 +10256,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9709,9 +10287,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9736,9 +10314,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages?PageSize=",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9762,7 +10340,7 @@
                 }
               ]
             },
-            "description": "**List Conversation Messages**\nList of the conversation's messages, ordered by index.\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.messages.list`"
+            "description": "**List Conversation Messages**\nPaginated list of the conversation's messages, ordered by index.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.messages.list`"
           },
           "response": []
         },
@@ -9777,9 +10355,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9809,9 +10387,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9848,9 +10426,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9886,9 +10464,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9920,9 +10498,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/Receipts?PageSize=",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/Receipts?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -9952,7 +10530,7 @@
                 }
               ]
             },
-            "description": "**List Message Receipts**\nList of the message's per-channel delivery receipts (read-only).\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.messages.receipts.list`"
+            "description": "**List Message Receipts**\nPaginated list of the message's per-channel delivery receipts (read-only).\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.messages.receipts.list`"
           },
           "response": []
         },
@@ -9962,9 +10540,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/Receipts/:Sid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/Receipts/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10003,9 +10581,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Participants?PageSize=",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Participants?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10028,7 +10606,7 @@
                 }
               ]
             },
-            "description": "**List Conversation Participants**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.participants.list`"
+            "description": "**List Conversation Participants**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.participants.list`"
           },
           "response": []
         },
@@ -10043,9 +10621,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Participants",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Participants",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10075,9 +10653,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Participants/:ParticipantSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Participants/:ParticipantSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10114,9 +10692,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Participants/:ParticipantSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Participants/:ParticipantSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10152,9 +10730,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Participants/:ParticipantSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Participants/:ParticipantSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10186,9 +10764,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Webhooks?PageSize=",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Webhooks?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10211,7 +10789,7 @@
                 }
               ]
             },
-            "description": "**List Conversation Scoped Webhooks**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.webhooks.list`"
+            "description": "**List Conversation Scoped Webhooks**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.webhooks.list`"
           },
           "response": []
         },
@@ -10226,9 +10804,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Webhooks",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Webhooks",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10264,9 +10842,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Webhooks/:WebhookSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Webhooks/:WebhookSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10303,9 +10881,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Webhooks/:WebhookSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Webhooks/:WebhookSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10341,9 +10919,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Webhooks/:WebhookSid",
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Webhooks/:WebhookSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10380,9 +10958,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/ConversationWithParticipants",
+              "raw": "{{baseUrl}}/v1/ConversationWithParticipants",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10403,9 +10981,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Credentials?PageSize=",
+              "raw": "{{baseUrl}}/v1/Credentials?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10419,7 +10997,7 @@
                 }
               ]
             },
-            "description": "**List push Credentials**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.credentials.list`"
+            "description": "**List push Credentials**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.credentials.list`"
           },
           "response": []
         },
@@ -10434,9 +11012,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Credentials",
+              "raw": "{{baseUrl}}/v1/Credentials",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10463,9 +11041,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Credentials/:Sid",
+              "raw": "{{baseUrl}}/v1/Credentials/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10495,9 +11073,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Credentials/:Sid",
+              "raw": "{{baseUrl}}/v1/Credentials/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10526,9 +11104,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Credentials/:Sid",
+              "raw": "{{baseUrl}}/v1/Credentials/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10553,9 +11131,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/ParticipantConversations?Identity=&Address=&PageSize=",
+              "raw": "{{baseUrl}}/v1/ParticipantConversations?Identity=&Address=&PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10579,7 +11157,7 @@
                 }
               ]
             },
-            "description": "**List a participant's Conversations**\nLists the conversations a participant belongs to, optionally filtered\nby `Identity` or messaging-binding `Address`.\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.participantConversations.list`"
+            "description": "**List a participant's Conversations**\nLists the conversations a participant belongs to, optionally filtered\nby `Identity` or messaging-binding `Address`.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.participantConversations.list`"
           },
           "response": []
         },
@@ -10589,9 +11167,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Roles?PageSize=",
+              "raw": "{{baseUrl}}/v1/Roles?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10605,7 +11183,7 @@
                 }
               ]
             },
-            "description": "**List Roles**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.roles.list`"
+            "description": "**List Roles**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.roles.list`"
           },
           "response": []
         },
@@ -10620,9 +11198,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Roles",
+              "raw": "{{baseUrl}}/v1/Roles",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10639,13 +11217,13 @@
                   "type": "text"
                 },
                 {
-                  "key": "Type",
-                  "value": "conversation",
+                  "key": "Permission",
+                  "value": "",
                   "type": "text"
                 },
                 {
-                  "key": "Permission",
-                  "value": "",
+                  "key": "Type",
+                  "value": "conversation",
                   "type": "text"
                 }
               ]
@@ -10659,9 +11237,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Roles/:Sid",
+              "raw": "{{baseUrl}}/v1/Roles/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10691,9 +11269,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Roles/:Sid",
+              "raw": "{{baseUrl}}/v1/Roles/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10728,9 +11306,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Roles/:Sid",
+              "raw": "{{baseUrl}}/v1/Roles/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10771,7 +11349,7 @@
                 }
               ]
             },
-            "description": "**List Conversation Services or Messaging Services**\nShared path (see ServicesSharedListResponse). The lowercased\nHTTP Host value containing `messaging` selects Messaging\nServices (normally messaging.voicetel.com); otherwise it selects\nConversation Services (normally conversations.voicetel.com,\nalso voiceml.voicetel.com). Matching is by substring, not exact\nhostname; the service SID does not select the product.\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.list`"
+            "description": "**List Conversation Services or Messaging Services**\nShared path (see ServicesSharedListResponse) — dispatches by\nHost header, same as create.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.list`"
           },
           "response": []
         },
@@ -10795,7 +11373,7 @@
                 "Services"
               ]
             },
-            "description": "**Create a Conversation Service or a Messaging Service**\nShared path (see ServicesSharedResponse): the same method+path\nserves two different resources depending on the product host.\nSend the request to the conversations host\n(`conversations.` subdomain of the API base domain, e.g.\nconversations.voicetel.com) to create a Conversation Service, or\nto the messaging host (`messaging.` subdomain, e.g.\nmessaging.voicetel.com) to create a Messaging Service. Dispatch\nrule: the server lowercases the HTTP Host value and checks\nwhether it contains `messaging` anywhere, including a port if\npresent. A match selects Messaging Service; otherwise —\nincluding conversations.voicetel.com and voiceml.voicetel.com —\nit selects Conversation Service. This is a substring check,\nnot exact hostname matching. The response sid prefix\n(IS vs MG) identifies which resource was returned.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.create`",
+            "description": "**Create a Conversation Service or a Messaging Service**\nShared path (see ServicesSharedResponse) — dispatches by Host\nheader to either Conversation Service (conversations.twilio.com)\nor Messaging Service (messaging.twilio.com, #16).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -10832,7 +11410,7 @@
                 }
               ]
             },
-            "description": "**Fetch a Conversation Service or a Messaging Service**\nThe lowercased HTTP Host value containing `messaging` selects\nMessaging Service (normally messaging.voicetel.com); otherwise\nit selects Conversation Service (normally conversations.voicetel.com,\nalso voiceml.voicetel.com). Matching is by substring, not exact\nhostname; the service SID does not select the product.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.fetch`"
+            "description": "**Fetch a Conversation Service or a Messaging Service**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.fetch`"
           },
           "response": []
         },
@@ -10859,7 +11437,7 @@
                 }
               ]
             },
-            "description": "**Delete a Conversation Service or a Messaging Service**\nThe lowercased HTTP Host value containing `messaging` selects\nMessaging Service (normally messaging.voicetel.com); otherwise\nit selects Conversation Service (normally conversations.voicetel.com,\nalso voiceml.voicetel.com). Matching is by substring, not exact\nhostname; the service SID does not select the product.\n\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.delete`"
+            "description": "**Delete a Conversation Service or a Messaging Service**\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.delete`"
           },
           "response": []
         },
@@ -10869,9 +11447,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users?PageSize=",
+              "raw": "{{baseUrl}}/v1/Users?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10885,7 +11463,7 @@
                 }
               ]
             },
-            "description": "**List Users**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.users.list`"
+            "description": "**List Users**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.users.list`"
           },
           "response": []
         },
@@ -10900,9 +11478,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users",
+              "raw": "{{baseUrl}}/v1/Users",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10929,9 +11507,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users/:Sid",
+              "raw": "{{baseUrl}}/v1/Users/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10961,9 +11539,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users/:Sid",
+              "raw": "{{baseUrl}}/v1/Users/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -10992,9 +11570,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users/:Sid",
+              "raw": "{{baseUrl}}/v1/Users/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11019,9 +11597,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users/:Sid/Conversations?PageSize=",
+              "raw": "{{baseUrl}}/v1/Users/:Sid/Conversations?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11044,7 +11622,7 @@
                 }
               ]
             },
-            "description": "**List a User's Conversations**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.users.conversations.list`"
+            "description": "**List a User's Conversations**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.users.conversations.list`"
           },
           "response": []
         },
@@ -11054,9 +11632,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users/:Sid/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Users/:Sid/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11093,9 +11671,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users/:Sid/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Users/:Sid/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11131,9 +11709,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Users/:Sid/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Users/:Sid/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11171,9 +11749,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Bindings?BindingType=&Identity=&PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Bindings?BindingType=&Identity=&PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11206,7 +11784,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped push Bindings**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.bindings.list`"
+            "description": "**List service-scoped push Bindings**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.bindings.list`"
           },
           "response": []
         },
@@ -11216,9 +11794,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Bindings/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Bindings/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11250,9 +11828,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Bindings/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Bindings/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11284,9 +11862,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Configuration",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Configuration",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11317,9 +11895,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Configuration",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Configuration",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11349,9 +11927,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Configuration/Notifications",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Configuration/Notifications",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11383,9 +11961,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Configuration/Notifications",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Configuration/Notifications",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11416,9 +11994,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Configuration/Webhooks",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Configuration/Webhooks",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11450,9 +12028,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Configuration/Webhooks",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Configuration/Webhooks",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11483,9 +12061,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11508,7 +12086,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Conversations**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.list`"
+            "description": "**List service-scoped Conversations**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.list`"
           },
           "response": []
         },
@@ -11523,9 +12101,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11555,9 +12133,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11594,9 +12172,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11632,9 +12210,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11666,9 +12244,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11698,7 +12276,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Conversation Messages**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.messages.list`"
+            "description": "**List service-scoped Conversation Messages**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.messages.list`"
           },
           "response": []
         },
@@ -11713,9 +12291,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11752,9 +12330,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11798,9 +12376,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11843,9 +12421,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11884,9 +12462,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid/Receipts?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid/Receipts?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11923,7 +12501,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Message Receipts**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.messages.receipts.list`"
+            "description": "**List service-scoped Message Receipts**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.messages.receipts.list`"
           },
           "response": []
         },
@@ -11933,9 +12511,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid/Receipts/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid/Receipts/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -11981,9 +12559,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12013,7 +12591,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Participants**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.participants.list`"
+            "description": "**List service-scoped Participants**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.participants.list`"
           },
           "response": []
         },
@@ -12028,9 +12606,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12067,9 +12645,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants/:ParticipantSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants/:ParticipantSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12113,9 +12691,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants/:ParticipantSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants/:ParticipantSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12158,9 +12736,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants/:ParticipantSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants/:ParticipantSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12199,9 +12777,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12231,7 +12809,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Scoped Webhooks**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.webhooks.list`"
+            "description": "**List service-scoped Scoped Webhooks**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.webhooks.list`"
           },
           "response": []
         },
@@ -12246,9 +12824,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12291,9 +12869,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks/:WebhookSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks/:WebhookSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12337,9 +12915,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks/:WebhookSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks/:WebhookSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12382,9 +12960,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks/:WebhookSid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Webhooks/:WebhookSid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12428,9 +13006,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/ConversationWithParticipants",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/ConversationWithParticipants",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12460,9 +13038,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/ParticipantConversations?Identity=&Address=&PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/ParticipantConversations?Identity=&Address=&PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12495,7 +13073,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Participant Conversations**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.participantConversations.list`"
+            "description": "**List service-scoped Participant Conversations**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.participantConversations.list`"
           },
           "response": []
         },
@@ -12505,9 +13083,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Roles?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Roles?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12530,7 +13108,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Roles**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.roles.list`"
+            "description": "**List service-scoped Roles**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.roles.list`"
           },
           "response": []
         },
@@ -12545,9 +13123,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Roles",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Roles",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12573,13 +13151,13 @@
                   "type": "text"
                 },
                 {
-                  "key": "Type",
-                  "value": "conversation",
+                  "key": "Permission",
+                  "value": "",
                   "type": "text"
                 },
                 {
-                  "key": "Permission",
-                  "value": "",
+                  "key": "Type",
+                  "value": "conversation",
                   "type": "text"
                 }
               ]
@@ -12593,9 +13171,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Roles/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Roles/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12632,9 +13210,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Roles/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Roles/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12676,9 +13254,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Roles/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Roles/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12710,9 +13288,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12735,7 +13313,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped Users**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.list`"
+            "description": "**List service-scoped Users**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.list`"
           },
           "response": []
         },
@@ -12750,9 +13328,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12788,9 +13366,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12827,9 +13405,9 @@
               }
             ],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12865,9 +13443,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users/:Sid",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12899,9 +13477,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users/:UserSid/Conversations?PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users/:UserSid/Conversations?PageSize=",
               "host": [
-                "{{conversationsBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -12931,7 +13509,7 @@
                 }
               ]
             },
-            "description": "**List service-scoped User Conversations**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.userConversations.list`"
+            "description": "**List service-scoped User Conversations**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.userConversations.list`"
           },
           "response": []
         }
@@ -12963,7 +13541,7 @@
                 }
               ]
             },
-            "description": "**List Conversation Services or Messaging Services**\nShared path (see ServicesSharedListResponse). The lowercased\nHTTP Host value containing `messaging` selects Messaging\nServices (normally messaging.voicetel.com); otherwise it selects\nConversation Services (normally conversations.voicetel.com,\nalso voiceml.voicetel.com). Matching is by substring, not exact\nhostname; the service SID does not select the product.\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.list`"
+            "description": "**List Conversation Services or Messaging Services**\nShared path (see ServicesSharedListResponse) — dispatches by\nHost header, same as create.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.list`"
           },
           "response": []
         },
@@ -12987,7 +13565,7 @@
                 "Services"
               ]
             },
-            "description": "**Create a Conversation Service or a Messaging Service**\nShared path (see ServicesSharedResponse): the same method+path\nserves two different resources depending on the product host.\nSend the request to the conversations host\n(`conversations.` subdomain of the API base domain, e.g.\nconversations.voicetel.com) to create a Conversation Service, or\nto the messaging host (`messaging.` subdomain, e.g.\nmessaging.voicetel.com) to create a Messaging Service. Dispatch\nrule: the server lowercases the HTTP Host value and checks\nwhether it contains `messaging` anywhere, including a port if\npresent. A match selects Messaging Service; otherwise —\nincluding conversations.voicetel.com and voiceml.voicetel.com —\nit selects Conversation Service. This is a substring check,\nnot exact hostname matching. The response sid prefix\n(IS vs MG) identifies which resource was returned.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.create`",
+            "description": "**Create a Conversation Service or a Messaging Service**\nShared path (see ServicesSharedResponse) — dispatches by Host\nheader to either Conversation Service (conversations.twilio.com)\nor Messaging Service (messaging.twilio.com, #16).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -13024,7 +13602,7 @@
                 }
               ]
             },
-            "description": "**Fetch a Conversation Service or a Messaging Service**\nThe lowercased HTTP Host value containing `messaging` selects\nMessaging Service (normally messaging.voicetel.com); otherwise\nit selects Conversation Service (normally conversations.voicetel.com,\nalso voiceml.voicetel.com). Matching is by substring, not exact\nhostname; the service SID does not select the product.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.fetch`"
+            "description": "**Fetch a Conversation Service or a Messaging Service**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.fetch`"
           },
           "response": []
         },
@@ -13056,7 +13634,7 @@
                 }
               ]
             },
-            "description": "**Update a Messaging Service**\nUnique to Messaging Service — Conversation Service has no update\nverb, so this method has no path collision.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messaging.v1.services.update`",
+            "description": "**Update a Messaging Service**\nUnique to Messaging Service — Conversation Service has no update\nverb, so this method has no path collision (#16).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messaging.v1.services.update`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": []
@@ -13087,7 +13665,7 @@
                 }
               ]
             },
-            "description": "**Delete a Conversation Service or a Messaging Service**\nThe lowercased HTTP Host value containing `messaging` selects\nMessaging Service (normally messaging.voicetel.com); otherwise\nit selects Conversation Service (normally conversations.voicetel.com,\nalso voiceml.voicetel.com). Matching is by substring, not exact\nhostname; the service SID does not select the product.\n\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.delete`"
+            "description": "**Delete a Conversation Service or a Messaging Service**\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.delete`"
           },
           "response": []
         },
@@ -13097,9 +13675,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{messagingBaseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers?Page=&PageSize=",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers?Page=&PageSize=",
               "host": [
-                "{{messagingBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -13129,7 +13707,7 @@
                 }
               ]
             },
-            "description": "**List the numbers in a Messaging Service's sender pool**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messaging.v1.services.phoneNumbers.list`"
+            "description": "**List the numbers in a Messaging Service's sender pool**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messaging.v1.services.phoneNumbers.list`"
           },
           "response": []
         },
@@ -13144,9 +13722,9 @@
               }
             ],
             "url": {
-              "raw": "{{messagingBaseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers",
               "host": [
-                "{{messagingBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -13162,7 +13740,7 @@
                 }
               ]
             },
-            "description": "**Add a phone number to a Messaging Service's sender pool**\nAdds an account-owned IncomingPhoneNumber (by PN sid) to the\nservice's pool. A number belongs to at most one service:\nre-adding it to the same service is 409/21710, adding it under\nanother service is 409/21712. VoiceML answers 200 OK with the\npool member.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messaging.v1.services.phoneNumbers.create`",
+            "description": "**Add a phone number to a Messaging Service's sender pool**\nAdds an account-owned IncomingPhoneNumber (by PN sid) to the\nservice's pool (#266). A number belongs to at most one service:\nre-adding it to the same service is 409/21710, adding it under\nanother service is 409/21712. Twilio answers 200 on the add.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `messaging.v1.services.phoneNumbers.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -13182,9 +13760,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{messagingBaseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers/:Sid",
               "host": [
-                "{{messagingBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -13216,9 +13794,9 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{messagingBaseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers/:Sid",
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/PhoneNumbers/:Sid",
               "host": [
-                "{{messagingBaseUrl}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "v1",
@@ -13282,7 +13860,7 @@
                 }
               ]
             },
-            "description": "**List Assistants**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.list`"
+            "description": "**List Assistants**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.list`"
           },
           "response": []
         },
@@ -13445,7 +14023,7 @@
                 }
               ]
             },
-            "description": "**List an Assistant's Feedback**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.feedbacks.list`"
+            "description": "**List an Assistant's Feedback**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.feedbacks.list`"
           },
           "response": []
         },
@@ -13522,7 +14100,7 @@
                 }
               ]
             },
-            "description": "**List Knowledge attached to an Assistant**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.knowledge.list`"
+            "description": "**List Knowledge attached to an Assistant**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.knowledge.list`"
           },
           "response": []
         },
@@ -13626,7 +14204,7 @@
             "description": "**Send a message to an Assistant**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.messages.create`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identity\": \"\",\n  \"body\": \"\"\n}",
+              "raw": "{\n  \"body\": \"\",\n  \"identity\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13667,7 +14245,7 @@
                 }
               ]
             },
-            "description": "**List Tools attached to an Assistant**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.tools.list`"
+            "description": "**List Tools attached to an Assistant**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.assistants.tools.list`"
           },
           "response": []
         },
@@ -13766,7 +14344,7 @@
                 }
               ]
             },
-            "description": "**List Knowledge**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.knowledge.list`"
+            "description": "**List Knowledge**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.knowledge.list`"
           },
           "response": []
         },
@@ -13929,7 +14507,7 @@
                 }
               ]
             },
-            "description": "**List Knowledge chunks**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.knowledge.chunks.list`"
+            "description": "**List Knowledge chunks**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.knowledge.chunks.list`"
           },
           "response": []
         },
@@ -13993,7 +14571,7 @@
                 }
               ]
             },
-            "description": "**List Policies**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.policies.list`"
+            "description": "**List Policies**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.policies.list`"
           },
           "response": []
         },
@@ -14019,7 +14597,7 @@
                 }
               ]
             },
-            "description": "**List Sessions**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.sessions.list`"
+            "description": "**List Sessions**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.sessions.list`"
           },
           "response": []
         },
@@ -14081,7 +14659,7 @@
                 }
               ]
             },
-            "description": "**List a Session's Messages**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.sessions.messages.list`"
+            "description": "**List a Session's Messages**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.sessions.messages.list`"
           },
           "response": []
         },
@@ -14112,7 +14690,7 @@
                 }
               ]
             },
-            "description": "**List Tools**\nSingle-page list: every row is returned in one response and\n`meta.next_page_url` is always `null`. `PageSize` is accepted\nfor compatibility and echoed in `meta.page_size` but does not\nlimit the result.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.tools.list`"
+            "description": "**List Tools**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.tools.list`"
           },
           "response": []
         },
@@ -14139,7 +14717,7 @@
             "description": "**Create a Tool**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `assistants.v1.tools.create`",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"\",\n  \"type\": \"\",\n  \"enabled\": false\n}",
+              "raw": "{\n  \"enabled\": false,\n  \"name\": \"\",\n  \"type\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

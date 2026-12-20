@@ -15,25 +15,14 @@ headers {
 }
 
 body:form-urlencoded {
-  FriendlyName: 
+  FriendlyName:
 }
 
 docs {
 **Create a Conversation Service or a Messaging Service**
-Shared path (see ServicesSharedResponse): the same method+path
-serves two different resources depending on the product host.
-Send the request to the conversations host
-(`conversations.` subdomain of the API base domain, e.g.
-conversations.voicetel.com) to create a Conversation Service, or
-to the messaging host (`messaging.` subdomain, e.g.
-messaging.voicetel.com) to create a Messaging Service. Dispatch
-rule: the server lowercases the HTTP Host value and checks
-whether it contains `messaging` anywhere, including a port if
-present. A match selects Messaging Service; otherwise —
-including conversations.voicetel.com and voiceml.voicetel.com —
-it selects Conversation Service. This is a substring check,
-not exact hostname matching. The response sid prefix
-(IS vs MG) identifies which resource was returned.
+Shared path (see ServicesSharedResponse) — dispatches by Host
+header to either Conversation Service (conversations.twilio.com)
+or Messaging Service (messaging.twilio.com, #16).
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

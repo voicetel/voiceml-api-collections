@@ -1,0 +1,39 @@
+meta {
+  name: Calls userDefinedMessageSubscriptions.create
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/UserDefinedMessageSubscriptions.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  CallSid: <CallSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
+}
+
+body:form-urlencoded {
+  Callback:
+  Method: POST
+}
+
+docs {
+**Subscribe to user-defined messages on an active call**
+Creates an active-call `UserDefinedMessageSubscription` (`ZY` SID) for
+receiving Voice SDK user-defined messages at `Callback` (#406). One
+active subscription per call leg is permitted; a duplicate create while
+subscribed answers 400 ("Session already exist with same name").
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `userDefinedMessageSubscriptions.create`
+}

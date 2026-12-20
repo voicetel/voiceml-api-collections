@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{conversationsBaseUrl}}/v1/Roles
+  url: {{baseUrl}}/v1/Roles
   body: urlencoded
   auth: inherit
 }
@@ -15,9 +15,9 @@ headers {
 }
 
 body:form-urlencoded {
-  FriendlyName: 
+  FriendlyName:
+  Permission:
   Type: conversation
-  Permission: 
 }
 
 docs {

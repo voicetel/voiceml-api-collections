@@ -28,7 +28,8 @@ docs {
 **List DIDs assigned to the authenticated tenant**
 Returns every DID currently bound to the authenticated
 account. Tenant-scoped — only the caller's own rows are
-returned; the global admin list endpoint is not part of the public API.
+returned; the global admin list endpoint is on the private
+listener and not described here.
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

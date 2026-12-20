@@ -1,0 +1,26 @@
+meta {
+  name: Voice Admin v1 voice.v1.dialingPermissions.settings.update
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/v1/Settings
+  body: urlencoded
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Update DialingPermissions Settings**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.dialingPermissions.settings.update`
+}

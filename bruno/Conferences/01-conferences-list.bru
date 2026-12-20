@@ -29,12 +29,11 @@ query {
 }
 
 docs {
-**List active conferences for the account**
-Returns conferences currently active for this tenant. Live
-query — no caching, always reflects state at request time.
-Conferences appear once a first participant joins (typically
-via TwiML `<Dial><Conference>`) and disappear as soon as the
-last participant leaves.
+**List the account's conferences**
+Conferences in progress and ended ones, newest first. A
+conference appears with its first participant, also one added
+over the API whose call has not been answered yet. Ended ones
+are kept as long as the account's calls.
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

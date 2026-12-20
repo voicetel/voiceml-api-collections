@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users/:UserSid/Conversations
+  url: {{baseUrl}}/v1/Services/:ChatServiceSid/Users/:UserSid/Conversations
   body: none
   auth: inherit
 }
@@ -21,11 +21,6 @@ query {
 
 docs {
 **List service-scoped User Conversations**
-Single-page list: every row is returned in one response and
-`meta.next_page_url` is always `null`. `PageSize` is accepted
-for compatibility and echoed in `meta.page_size` but does not
-limit the result.
-
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 

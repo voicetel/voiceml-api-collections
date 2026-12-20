@@ -1,0 +1,30 @@
+meta {
+  name: SIP sip_domain_recording.fetch
+  type: http
+  seq: 33
+}
+
+get {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/Recording.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  DomainSid: <DomainSid>
+}
+
+docs {
+**Fetch a SIP Domain's Recording setting (VoiceML extension)**
+VoiceML extension (#306): whether outbound calls the domain's
+registered devices place are recorded. Twilio SIP Domains have no
+recording setting; this mirrors Twilio Elastic SIP Trunking's
+`/v1/Trunks/{Sid}/Recording` body and answers exactly. A domain
+that never set one is `do-not-record` / `do-not-trim`.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `sip_domain_recording.fetch`
+}

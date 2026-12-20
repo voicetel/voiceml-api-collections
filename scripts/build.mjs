@@ -153,6 +153,8 @@ const FRIENDLY_NAMES = {
 const TAG_TO_FOLDER = {
   Api20100401Account: 'Account',
   Api20100401Balance: 'Account',
+  Api20100401Key: 'Account',
+  Api20100401NewKey: 'Account',
   Api20100401Call: 'Calls',
   Api20100401CallRecording: 'Calls',
   Api20100401CallNotification: 'Calls',
@@ -182,6 +184,9 @@ const TAG_TO_FOLDER = {
   RoutesV2SipDomain: 'Routes V2',
   RoutesV2PhoneNumber: 'Routes V2',
   VoiceV1ByocTrunk: 'Voice Admin v1',
+  VoiceV1BulkCountryUpdate: 'Voice Admin v1',
+  VoiceV1Country: 'Voice Admin v1',
+  VoiceV1HighriskSpecialPrefix: 'Voice Admin v1',
   VoiceV1ConnectionPolicy: 'Voice Admin v1',
   VoiceV1ConnectionPolicyTarget: 'Voice Admin v1',
   VoiceV1IpRecord: 'Voice Admin v1',
@@ -653,7 +658,7 @@ const collection = {
       '',
       '## Documentation',
       '',
-      '- API reference: https://voicetel.com/docs/api/v0.7/voiceml/',
+      '- API reference: https://voicetel.com/docs/api/v0.9/voiceml/',
       '- Validator: https://voicetel.com/voiceml/validator/',
       '- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/',
     ].join('\n'),
@@ -836,7 +841,8 @@ for (const { folder, opId, method, path, item: pathItem, op, hostOverride } of o
   if (hasBody && isForm) {
     const lines = ['body:form-urlencoded {'];
     for (const [key, value] of Object.entries(bodyExample.value || {})) {
-      lines.push(`  ${key}: ${Array.isArray(value) ? value.join(', ') : String(value ?? '')}`);
+      const rendered = Array.isArray(value) ? value.join(', ') : String(value ?? '');
+      lines.push(`  ${key}:${rendered ? ` ${rendered}` : ''}`);
     }
     lines.push('}');
     blocks.push(lines.join('\n'));

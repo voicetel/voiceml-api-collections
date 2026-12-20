@@ -20,10 +20,11 @@ docs {
 Returns the captured audio as `audio/wav` with one of three
 delivery shapes:
 
-  * `200 OK` — local file present (typical shortly after the
-    call ends).
+  * `200 OK` — local file present (typical for the first
+    `RECORDING_LOCAL_GRACE` window after the call ends).
   * `302 Found` — local file cleaned up but archived to S3;
-    `Location` header points at a short-lived presigned URL.
+    `Location` header points at a presigned URL with TTL
+    `RECORDING_PRESIGN_TTL`.
   * `410 Gone` — local file gone AND no `s3_key` set
     (typically: archival not configured + cleanup ran, or
     archival failed and the WAV was lost).
