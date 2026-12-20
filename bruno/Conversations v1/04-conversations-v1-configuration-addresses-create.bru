@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{conversationsBaseUrl}}/v1/Configuration/Addresses
+  url: {{baseUrl}}/v1/Configuration/Addresses
   body: urlencoded
   auth: inherit
 }
@@ -15,8 +15,8 @@ headers {
 }
 
 body:form-urlencoded {
+  Address:
   Type: sms
-  Address: 
 }
 
 docs {

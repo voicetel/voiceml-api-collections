@@ -1,0 +1,37 @@
+meta {
+  name: Account keys.create
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Create a Key**
+A Standard API key: the pair of an `SK` identifier and a secret. The
+pair is a Basic-auth credential for this API, and the secret signs the
+access tokens that authenticate RTC SDK clients. The secret is
+returned by this operation alone and cannot be recovered: store it.
+Deleting the key later invalidates every access token signed with it.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `keys.create`
+}

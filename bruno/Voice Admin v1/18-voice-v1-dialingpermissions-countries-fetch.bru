@@ -1,0 +1,24 @@
+meta {
+  name: Voice Admin v1 voice.v1.dialingPermissions.countries.fetch
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/v1/DialingPermissions/Countries/:IsoCode
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IsoCode: <IsoCode>
+}
+
+docs {
+**Fetch a DialingPermissions Country**
+Matches the ISO code in any case; an unknown code is Twilio's 400.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.dialingPermissions.countries.fetch`
+}

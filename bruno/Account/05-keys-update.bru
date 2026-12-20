@@ -1,0 +1,32 @@
+meta {
+  name: Account keys.update
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Keys/:Sid.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  Sid: <Sid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key: 
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Update a Key (partial — only a set FriendlyName is touched)**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `keys.update`
+}

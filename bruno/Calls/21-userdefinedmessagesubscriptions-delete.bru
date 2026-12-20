@@ -1,0 +1,27 @@
+meta {
+  name: Calls userDefinedMessageSubscriptions.delete
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/Calls/:CallSid/UserDefinedMessageSubscriptions/:Sid.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  CallSid: <CallSid>
+  Sid: <Sid>
+}
+
+docs {
+**Delete an active call's user-defined message subscription**
+
+Returns **204 No Content** on success — no response body.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `userDefinedMessageSubscriptions.delete`
+}

@@ -19,7 +19,7 @@ docs {
 Returns the account's current balance. VoiceML is operator-billed —
 there is no per-tenant runtime balance ledger — so the balance is
 reported as a static zero in the account's currency. The response
-is migration-compatible with the Balance resource of the compatible API.
+mirrors Twilio's Balance resource exactly.
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

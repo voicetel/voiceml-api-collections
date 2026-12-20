@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{conversationsBaseUrl}}/v1/Conversations/:ConversationSid/Messages
+  url: {{baseUrl}}/v1/Conversations/:ConversationSid/Messages
   body: none
   auth: inherit
 }
@@ -20,12 +20,7 @@ query {
 
 docs {
 **List Conversation Messages**
-List of the conversation's messages, ordered by index.
-Single-page list: every row is returned in one response and
-`meta.next_page_url` is always `null`. `PageSize` is accepted
-for compatibility and echoed in `meta.page_size` but does not
-limit the result.
-
+Paginated list of the conversation's messages, ordered by index.
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 

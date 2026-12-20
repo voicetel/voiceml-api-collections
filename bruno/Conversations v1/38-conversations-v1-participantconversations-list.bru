@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{conversationsBaseUrl}}/v1/ParticipantConversations
+  url: {{baseUrl}}/v1/ParticipantConversations
   body: none
   auth: inherit
 }
@@ -20,10 +20,6 @@ docs {
 **List a participant's Conversations**
 Lists the conversations a participant belongs to, optionally filtered
 by `Identity` or messaging-binding `Address`.
-Single-page list: every row is returned in one response and
-`meta.next_page_url` is always `null`. `PageSize` is accepted
-for compatibility and echoed in `meta.page_size` but does not
-limit the result.
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

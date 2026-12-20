@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{conversationsBaseUrl}}/v1/Services/:ChatServiceSid/Users
+  url: {{baseUrl}}/v1/Services/:ChatServiceSid/Users
   body: urlencoded
   auth: inherit
 }
@@ -19,7 +19,7 @@ headers {
 }
 
 body:form-urlencoded {
-  Identity: 
+  Identity:
 }
 
 docs {

@@ -1,0 +1,31 @@
+meta {
+  name: Voice Admin v1 voice.v1.ipRecords.create
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/v1/IpRecords
+  body: urlencoded
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  IpAddress:
+}
+
+docs {
+**Create an IpRecord (claim-gated — refuses every well-formed address)**
+Creates a Voice v1 IpRecord (a standalone allowed source IP) for
+the authenticated account. `IpAddress` is required;
+`CidrPrefixLength` defaults to 32 (a single host).
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.ipRecords.create`
+}
