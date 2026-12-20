@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.7] - 2026-12-20
+
+### Added
+- Current canonical OpenAPI snapshot with 346 operations in both Postman and
+  Bruno, including account Keys, SIP domain recording, user-defined message
+  subscriptions, and Voice v1 DialingPermissions.
+
+### Changed
+- Regenerated request definitions and current version metadata from the merged
+  canonical schema. All 346 operationIds remain covered in both collections,
+  with per-product host routing preserved.
+- `UsageRecord.category` is a nullable open string linked to Twilio's usage
+  category documentation rather than a closed VoiceML enum.
+- README, Postman, and Bruno current version metadata is 0.9.7.
+
 ## [0.9.4] - 2026-11-04
 
 ### Added
