@@ -26,16 +26,16 @@ function resolveSpec() {
 }
 
 // Per-product host variables. The spec carries per-path-item servers with
-// placeholders (__CB_BASE_URL__ and its conversations/messaging siblings);
+// placeholders (__VOICEML_BASE_URL__ and its conversations/messaging siblings);
 // requests resolve to the variable matching their path's server so a
 // collection honours the API's product-host routing.
 const HOST_VARS = {
-  'https://__CB_BASE_URL__': '{{baseUrl}}',
-  '__CB_BASE_URL__': '{{baseUrl}}',
-  'https://__CB_CONVERSATIONS_BASE_URL__': '{{conversationsBaseUrl}}',
-  '__CB_CONVERSATIONS_BASE_URL__': '{{conversationsBaseUrl}}',
-  'https://__CB_MESSAGING_BASE_URL__': '{{messagingBaseUrl}}',
-  '__CB_MESSAGING_BASE_URL__': '{{messagingBaseUrl}}',
+  'https://__VOICEML_BASE_URL__': '{{baseUrl}}',
+  '__VOICEML_BASE_URL__': '{{baseUrl}}',
+  'https://__VOICEML_CONVERSATIONS_BASE_URL__': '{{conversationsBaseUrl}}',
+  '__VOICEML_CONVERSATIONS_BASE_URL__': '{{conversationsBaseUrl}}',
+  'https://__VOICEML_MESSAGING_BASE_URL__': '{{messagingBaseUrl}}',
+  '__VOICEML_MESSAGING_BASE_URL__': '{{messagingBaseUrl}}',
 };
 
 function hostVarFor(pathItem, hostOverride, fallback = '{{baseUrl}}') {
@@ -568,9 +568,9 @@ for (const [path, item] of Object.entries(spec.paths)) {
         path,
         item,
         op,
-        hostOverride: 'https://__CB_MESSAGING_BASE_URL__',
+        hostOverride: 'https://__VOICEML_MESSAGING_BASE_URL__',
       });
-      operations[operations.length - 2].hostOverride = 'https://__CB_CONVERSATIONS_BASE_URL__';
+      operations[operations.length - 2].hostOverride = 'https://__VOICEML_CONVERSATIONS_BASE_URL__';
     }
   }
 }

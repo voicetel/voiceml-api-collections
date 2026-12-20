@@ -36,13 +36,13 @@ info:
     name: VoiceTel
     # Self-targeting — substituted at request time with the actual
     # base URL of the instance answering /openapi.{yaml,json}.
-    url: __CB_BASE_URL__
+    url: __VOICEML_BASE_URL__
   license:
     name: MIT with Commons Clause
     url: https://voicetel.com/legal/
 
 servers:
-  - url: __CB_BASE_URL__
+  - url: __VOICEML_BASE_URL__
     description: VoiceTel VoiceML compatibility surface
 
 security:
