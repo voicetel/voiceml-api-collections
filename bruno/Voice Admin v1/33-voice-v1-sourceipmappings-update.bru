@@ -1,0 +1,32 @@
+meta {
+  name: Voice Admin v1 voice.v1.sourceIpMappings.update
+  type: http
+  seq: 33
+}
+
+post {
+  url: {{baseUrl}}/v1/SourceIpMappings/:Sid
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  Sid: <Sid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  SipDomainSid:
+}
+
+docs {
+**Update a SourceIpMapping**
+Re-points a SourceIpMapping at a different SIP Domain. Only SipDomainSid is mutable.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.sourceIpMappings.update`
+}

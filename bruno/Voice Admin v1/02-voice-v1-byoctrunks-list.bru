@@ -1,0 +1,25 @@
+meta {
+  name: Voice Admin v1 voice.v1.byocTrunks.list
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/ByocTrunks
+  body: none
+  auth: inherit
+}
+
+query {
+  ~PageSize:
+  ~Page:
+  ~PageToken:
+}
+
+docs {
+**List ByocTrunks**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.byocTrunks.list`
+}

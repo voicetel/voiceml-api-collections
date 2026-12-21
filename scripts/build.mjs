@@ -192,6 +192,8 @@ const TAG_TO_FOLDER = {
   VoiceV1IpRecord: 'Voice Admin v1',
   VoiceV1Settings: 'Voice Admin v1',
   VoiceV1SourceIpMapping: 'Voice Admin v1',
+  VoiceV1ArchivedCall: 'Voice Admin v1',
+  VoiceV1ExportDay: 'Voice Admin v1',
   ConversationsV1Conversation: 'Conversations v1',
   ConversationsV1ConversationMessage: 'Conversations v1',
   ConversationsV1ConversationMessageReceipt: 'Conversations v1',
@@ -285,7 +287,7 @@ const FOLDER_DESCRIPTIONS = {
   'Routes V2':
     'routes/v2 Inbound Processing Region — fetch / update voice region binding for SIP Domains and Phone Numbers (account resolved from HTTP Basic auth).',
   'Voice Admin v1':
-    'voice/v1 administrative surface — BYOC Trunks, ConnectionPolicies (+ Targets), DialingPermissions Settings, SourceIpMappings, IpRecords.',
+    'voice/v1 administrative surface — BYOC Trunks, ConnectionPolicies (+ Targets), DialingPermissions Settings, SourceIpMappings, IpRecords, Archived Calls, Export Days.',
   'Conversations v1':
     'conversations/v1 account-level surface — Conversations + Messages / Receipts / Participants / Scoped Webhooks; Roles, Users + UserConversations, Credentials, Configuration (+ Webhook / Address); ParticipantConversations, ConversationWithParticipants; Services (the Service container).',
   'Conversation Services v1':

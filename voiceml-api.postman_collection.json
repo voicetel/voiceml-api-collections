@@ -1,15 +1,15 @@
 {
   "info": {
-    "_postman_id": "voiceml-api-v0-9-11",
-    "name": "VoiceML API (v0.9.11)",
-    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.11** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
+    "_postman_id": "voiceml-api-v0-9-12",
+    "name": "VoiceML API (v0.9.12)",
+    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.12** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "contact": {
       "name": "VoiceTel",
       "email": "support@voicetel.com",
       "url": "https://voicetel.com"
     },
-    "version": "0.9.11"
+    "version": "0.9.12"
   },
   "auth": {
     "type": "basic",
@@ -9036,8 +9036,42 @@
     },
     {
       "name": "Voice Admin v1",
-      "description": "voice/v1 administrative surface — BYOC Trunks, ConnectionPolicies (+ Targets), DialingPermissions Settings, SourceIpMappings, IpRecords.",
+      "description": "voice/v1 administrative surface — BYOC Trunks, ConnectionPolicies (+ Targets), DialingPermissions Settings, SourceIpMappings, IpRecords, Archived Calls, Export Days.",
       "item": [
+        {
+          "name": "Voice Admin v1 · voice.v1.archives.delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Archives/:Date/Calls/:Sid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Archives",
+                ":Date",
+                "Calls",
+                ":Sid"
+              ],
+              "variable": [
+                {
+                  "key": "Date",
+                  "value": "<Date>",
+                  "description": "Path parameter: Date"
+                },
+                {
+                  "key": "Sid",
+                  "value": "<Sid>",
+                  "description": "Path parameter: Sid"
+                }
+              ]
+            },
+            "description": "**Delete an archived call record from Bulk Export**\nDeletes the archived call record from Bulk Export. This does not\nalso delete the record from the Voice API. Unknown calls and\nrepeated deletion are idempotent 204 responses.\n\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.archives.delete`"
+          },
+          "response": []
+        },
         {
           "name": "Voice Admin v1 · voice.v1.byocTrunks.list",
           "request": {
@@ -9754,6 +9788,56 @@
               ]
             },
             "description": "**List a country's HighRiskSpecialPrefixes**\nTwilio's high-risk special prefixes for the code, in its order. Twilio\nkeeps lists for ZZ (prefixes of no country) and for AC, CA, CN, CU,\nIR, KP, SY and TV, which have no Countries entry.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.dialingPermissions.countries.highRiskSpecialPrefixes.list`"
+          },
+          "response": []
+        },
+        {
+          "name": "Voice Admin v1 · voice.v1.exportDays.list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Exports/Calls/Days",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Exports",
+                "Calls",
+                "Days"
+              ]
+            },
+            "description": "**List exported Calls days**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.exportDays.list`"
+          },
+          "response": []
+        },
+        {
+          "name": "Voice Admin v1 · voice.v1.exportDays.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Exports/Calls/Days/:Day",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Exports",
+                "Calls",
+                "Days",
+                ":Day"
+              ],
+              "variable": [
+                {
+                  "key": "Day",
+                  "value": "<Day>",
+                  "description": "Path parameter: Day"
+                }
+              ]
+            },
+            "description": "**Fetch a Calls Day file**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `voice.v1.exportDays.fetch`"
           },
           "response": []
         },

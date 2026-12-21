@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.11"
+  version: "0.9.12"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -318,6 +318,17 @@ tags:
       The Voice v1 BulkCountryUpdate resource — create under
       `/v1/DialingPermissions/BulkCountryUpdates`. Bulk-applies a
       dialing-permission to a set of countries. Twilio-compatible tag.
+  - name: VoiceV1ArchivedCall
+    x-displayName: Voice v1 / Archived Calls
+    description: |
+      Delete an archived call record from Bulk Export under
+      `/v1/Archives/{Date}/Calls/{Sid}`. This does not delete the live
+      Voice API call record. Twilio-compatible tag.
+  - name: VoiceV1ExportDay
+    x-displayName: Voice v1 / Export Days
+    description: |
+      List and fetch gzip JSON-lines Calls Day files from Bulk Export.
+      Twilio-compatible tag.
   - name: ConversationsV1Conversation
     x-displayName: Conversations v1 / Conversations
     description: |
@@ -645,6 +656,8 @@ x-tagGroups:
       - VoiceV1BulkCountryUpdate
   - name: Voice v1 — Archived Calls
     tags:
+      - VoiceV1ArchivedCall
+      - VoiceV1ExportDay
   - name: Conversations v1
     tags:
       - ConversationsV1Conversation
@@ -2399,6 +2412,23 @@ components:
       properties:
         ip_records: { type: array, items: { $ref: '#/components/schemas/VoiceV1IpRecord' } }
         meta:       { $ref: '#/components/schemas/VoiceV1Meta' }
+
+    VoiceV1ExportDay:
+      type: object
+      properties:
+        day:          { type: string, format: date }
+        size:         { type: integer }
+        create_date:  { type: [string, "null"], format: date-time }
+        friendly_name: { type: [string, "null"] }
+        resource_type: { type: string }
+        redirect_to:  { type: [string, "null"], format: uri }
+
+    VoiceV1ExportDayList:
+      type: object
+      required: [days, meta]
+      properties:
+        days: { type: array, items: { $ref: '#/components/schemas/VoiceV1ExportDay' } }
+        meta: { $ref: '#/components/schemas/VoiceV1Meta' }
 
     # ---------------------------------------------------------------
     # Twilio Pricing API (pricing.twilio.com), v1 Voice/Messaging/
@@ -8943,6 +8973,70 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+
+  /v1/Archives/{Date}/Calls/{Sid}:
+    parameters:
+      - name: Date
+        in: path
+        required: true
+        schema: { type: string, format: date }
+        description: The date of the Call in UTC.
+      - name: Sid
+        in: path
+        required: true
+        schema: { type: string, pattern: '^CA[0-9a-fA-F]{32}$' }
+        description: The Twilio-provided Call SID to delete from Bulk Export.
+    delete:
+      operationId: voice.v1.archives.delete
+      tags: [VoiceV1ArchivedCall]
+      summary: Delete an archived call record from Bulk Export
+      description: |
+        Deletes the archived call record from Bulk Export. This does not
+        also delete the record from the Voice API. Unknown calls and
+        repeated deletion are idempotent 204 responses.
+      responses:
+        '204': { description: The archived call was deleted or was already absent. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405':
+          description: 20004 — the requested resource does not support the attempted HTTP method.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+
+  /v1/Exports/Calls/Days:
+    get:
+      operationId: voice.v1.exportDays.list
+      tags: [VoiceV1ExportDay]
+      summary: List exported Calls days
+      responses:
+        '200':
+          description: A page of exported Calls days.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VoiceV1ExportDayList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+
+  /v1/Exports/Calls/Days/{Day}:
+    parameters:
+      - name: Day
+        in: path
+        required: true
+        schema: { type: string, format: date }
+        description: The UTC day of the exported Calls file.
+    get:
+      operationId: voice.v1.exportDays.fetch
+      tags: [VoiceV1ExportDay]
+      summary: Fetch a Calls Day file
+      responses:
+        '302':
+          description: Redirect to a presigned gzip JSON-lines Day file.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/InternalServerError' }
 
   # ===================================================================
