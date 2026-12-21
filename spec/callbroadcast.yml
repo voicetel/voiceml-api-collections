@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.9"
+  version: "0.9.11"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -318,11 +318,6 @@ tags:
       The Voice v1 BulkCountryUpdate resource — create under
       `/v1/DialingPermissions/BulkCountryUpdates`. Bulk-applies a
       dialing-permission to a set of countries. Twilio-compatible tag.
-  - name: VoiceV1ArchivedCall
-    x-displayName: Voice v1 / Archived Calls
-    description: |
-      The Voice v1 archived-call deletion endpoint —
-      `DELETE /v1/Archives/{Date}/Calls/{Sid}`. Twilio-compatible tag.
   - name: ConversationsV1Conversation
     x-displayName: Conversations v1 / Conversations
     description: |
@@ -650,7 +645,6 @@ x-tagGroups:
       - VoiceV1BulkCountryUpdate
   - name: Voice v1 — Archived Calls
     tags:
-      - VoiceV1ArchivedCall
   - name: Conversations v1
     tags:
       - ConversationsV1Conversation
@@ -2320,10 +2314,11 @@ components:
           description: "SIP digest auth password (paired with SipAuthUsername)."
         Byoc:
           type: string
-          description: "Twilio BYOC Trunk SID. Accepted-and-ignored — VoiceML routes via gateways configured at deploy time."
+          description: "SID of a BYOC trunk (`BY...`) to route this call with, when `To` is a telephone number. A malformed SID answers 400/21300."
         AsyncAmd:
           type: boolean
-          description: "Twilio compatibility — AMD on VoiceML is always async; this flag is accepted but redundant."
+          default: false
+          description: "`true` runs your TwiML at the answer and reports the detection to `AsyncAmdStatusCallback`. `false` runs it once the detection has a result, with `AnsweredBy` in the request."
         CallToken:
           type: string
           description: "Twilio CallToken for verified-caller-id flows. Accepted-and-ignored."
@@ -2352,6 +2347,9 @@ components:
         Status:
           type: string
           enum: [completed, canceled]
+        TimeLimit:
+          type: integer
+          description: "Re-arms the call's maximum duration: an absolute cap counted from the ANSWER, accepted above the elapsed time and at most 14400; -1 removes the cap (#736)."
         Twiml:                 { type: string, description: "Inline TwiML body. Wins over `Url`." }
         Url:                   { type: string }
         Method:                { type: string, enum: [GET, POST], default: POST }
@@ -4119,6 +4117,7 @@ paths:
                   type: array
                   items: { type: string, enum: [initiated, ringing, answered, completed] }
                   description: "Lifecycle events to report. Repeated keys carry one value each; a single space-separated value is also accepted. Default `completed`."
+                Byoc: { type: string, description: "SID of a BYOC trunk (`BY...`) to route this call with, when `To` is a telephone number. A malformed SID answers 400/16002." }
                 ConferenceStatusCallback: { type: string, format: uri, description: "Participant's conference lifecycle webhook." }
                 ConferenceStatusCallbackMethod: { type: string, enum: [GET, POST], default: POST }
                 ConferenceStatusCallbackEvent: { type: string, default: "start end", description: "Space- or comma-separated conference event filter." }
@@ -6180,25 +6179,30 @@ paths:
       description: |
         Accepts a delivery-quality report for an outbound message and
         echoes it back as the Feedback resource, so SDK feedback flows
-        complete against the documented `subresource_uris` link.
+        complete against the documented `subresource_uris` link. A missing
+        `Outcome` is 400 with code 70002; any value other than `confirmed`
+        or `unconfirmed` is 400 with code 20001; an unknown message is 400
+        with code 0.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
-        required: false
+        required: true
         content:
           application/x-www-form-urlencoded:
             schema:
               type: object
+              required: [Outcome]
               properties:
-                Outcome: { type: string, enum: [confirmed, unconfirmed], description: "Any value other than `confirmed`, including an omitted value, is echoed as `unconfirmed`; feedback is not persisted." }
+                Outcome: { type: string, enum: [confirmed, unconfirmed], description: "Required. `confirmed` or `unconfirmed`; feedback is not persisted." }
           application/json:
             schema:
               type: object
+              required: [Outcome]
               properties:
-                Outcome: { type: string, enum: [confirmed, unconfirmed], description: "Any value other than `confirmed`, including an omitted value, is echoed as `unconfirmed`; feedback is not persisted." }
+                Outcome: { type: string, enum: [confirmed, unconfirmed], description: "Required. `confirmed` or `unconfirmed`; feedback is not persisted." }
       responses:
-        '201':
-          description: The created Feedback resource.
+        '200':
+          description: The Feedback resource.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MessageFeedback' }
@@ -6581,7 +6585,7 @@ paths:
               required: [Url]
               properties:
                 Url:                  { type: string, description: "wss:// endpoint for the customer's WebSocket server. Required." }
-                Track:                { type: string, enum: [inbound_track, outbound_track, both_tracks], description: "Accepted for SDK compatibility; not validated and (for Streams) not applied." }
+                Track:                { type: string, enum: [inbound_track, outbound_track, both_tracks], default: inbound_track, description: "Which audio the stream carries: the caller's (`inbound_track`), what the caller hears (`outbound_track`), or both, as separate media messages (`both_tracks`)." }
                 Name:                 { type: string }
                 StatusCallback:       { type: string }
                 StatusCallbackMethod: { type: string, default: "POST" }
@@ -6654,7 +6658,7 @@ paths:
               properties:
                 Name:                 { type: string }
                 ConnectorName:        { type: string, description: "Names a per-tenant SIPREC connector; resolves to that connector's Session Recording Server SIP URI. Required — pure per-tenant BYO with no operator default, so an empty, unknown, or disabled connector starts no recording (fails closed)." }
-                Track:                { type: string, enum: [inbound_track, outbound_track, both_tracks], description: "Accepted for SDK compatibility; not validated and (for Streams) not applied." }
+                Track:                { type: string, enum: [inbound_track, outbound_track, both_tracks], description: "Accepted, but has no effect." }
                 StatusCallback:       { type: string }
                 StatusCallbackMethod: { type: string, default: "POST" }
       responses:
@@ -6727,7 +6731,7 @@ paths:
               type: object
               properties:
                 Name:                 { type: string }
-                Track:                { type: string, enum: [inbound_track, outbound_track, both_tracks], description: "Accepted for SDK compatibility; not validated and (for Streams) not applied." }
+                Track:                { type: string, enum: [inbound_track, outbound_track, both_tracks], default: both_tracks, description: "Which audio is transcribed: the caller's (`inbound_track`), what the caller hears (`outbound_track`), or both (`both_tracks`)." }
                 LanguageCode:         { type: string, default: "en-US" }
                 TranscriptionEngine:  { type: string, enum: [deepgram, google, aws, azure], description: "Unknown values are accepted and fall back to the deployment default engine (Deepgram)." }
                 ProfanityFilter:      { type: boolean }

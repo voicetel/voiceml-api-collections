@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.11] - 2026-12-21
+
+### Changed
+- Canonical OpenAPI snapshot 0.9.11 (includes the 0.9.10 Message Feedback
+  contract update). `Message Feedback` create answers 200, requires `Outcome`,
+  and documents 400 errors for missing/invalid outcomes and unknown messages.
+- `UpdateCall` adds optional `TimeLimit`; conference participant create adds
+  optional `Byoc`; `AsyncAmd` and Stream/Siprec/Transcription `Track` descriptions
+  and defaults match the canonical spec.
+- Removed the empty `VoiceV1ArchivedCall` tag and tag group.
+- README, Postman, and Bruno current version metadata is 0.9.11. All 346
+  operationIds remain covered in both collections.
+
 ## [0.9.9] - 2026-12-20
 
 ### Added

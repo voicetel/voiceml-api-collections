@@ -21,13 +21,17 @@ headers {
 }
 
 body:form-urlencoded {
+  Outcome: confirmed
 }
 
 docs {
 **Submit delivery feedback for a Message**
 Accepts a delivery-quality report for an outbound message and
 echoes it back as the Feedback resource, so SDK feedback flows
-complete against the documented `subresource_uris` link.
+complete against the documented `subresource_uris` link. A missing
+`Outcome` is 400 with code 70002; any value other than `confirmed`
+or `unconfirmed` is 400 with code 20001; an unknown message is 400
+with code 0.
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
