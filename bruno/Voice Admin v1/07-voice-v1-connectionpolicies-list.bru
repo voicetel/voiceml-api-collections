@@ -1,0 +1,25 @@
+meta {
+  name: Voice Admin v1 voice.v1.connectionPolicies.list
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/v1/ConnectionPolicies
+  body: none
+  auth: inherit
+}
+
+query {
+  ~PageSize:
+  ~Page:
+  ~PageToken:
+}
+
+docs {
+**List ConnectionPolicies**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.connectionPolicies.list`
+}

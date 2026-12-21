@@ -1,0 +1,32 @@
+meta {
+  name: Voice Admin v1 voice.v1.dialingPermissions.bulkCountryUpdates.create
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/v1/DialingPermissions/BulkCountryUpdates
+  body: urlencoded
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  UpdateRequest:
+}
+
+docs {
+**Update DialingPermissions for a set of countries**
+Applies every entry or none. Turning a country's low-risk numbers on
+adds its regions to the account's `phone_regions` (US adds US and
+CA, GB adds GB, GG, IM and JE); turning them off removes them. The
+high-risk flags are stored per country.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.dialingPermissions.bulkCountryUpdates.create`
+}

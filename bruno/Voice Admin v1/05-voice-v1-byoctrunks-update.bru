@@ -1,0 +1,33 @@
+meta {
+  name: Voice Admin v1 voice.v1.byocTrunks.update
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/v1/ByocTrunks/:Sid
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  Sid: <Sid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  VoiceFallbackUrl: https://voiceml.org/your-app/voice-fallback.xml
+  VoiceUrl: https://voiceml.org/your-app/voice.xml
+}
+
+docs {
+**Update a ByocTrunk**
+Updates a ByocTrunk. Only set fields are changed.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.byocTrunks.update`
+}

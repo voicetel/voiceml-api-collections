@@ -2,7 +2,7 @@
 
 Official **Postman** and **Bruno** collections for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible voice, SMS, and AMD, every endpoint pre-wired with HTTP Basic Auth.
 
-![Version](https://img.shields.io/badge/version-0.9.11-blue)
+![Version](https://img.shields.io/badge/version-0.9.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Postman](https://img.shields.io/badge/Postman-Collection_v2.1-orange)
 ![Bruno](https://img.shields.io/badge/Bruno-supported-purple)
@@ -24,7 +24,7 @@ Official **Postman** and **Bruno** collections for the [VoiceML REST API](https:
 |------------------|---------|
 | `voiceml-api.postman_collection.json` | Single-file Postman Collection v2.1 (drag-and-drop import). |
 | `voiceml-api.postman_environment.json` | Companion Postman environment with `baseUrl`, `accountSid`, `apiKey`. |
-| `bruno/` | One `.bru` file per request, organized into 8 resource folders. Git-friendly plain text. |
+| `bruno/` | One `.bru` file per request, organized into 20 resource folders. Git-friendly plain text. |
 | `bruno/bruno.json` | Bruno project file. |
 | `bruno/environments/production.bru` | Production environment (`https://voiceml.voicetel.com`). |
 | `spec/callbroadcast.yml` | Pinned copy of the OpenAPI 3.1 source spec, for reproducible builds. |
@@ -32,7 +32,7 @@ Official **Postman** and **Bruno** collections for the [VoiceML REST API](https:
 | `scripts/build.mjs` | Regenerates both collections from the spec. |
 | `scripts/validate.mjs` | Asserts every `operationId` in the spec is represented in both collections. |
 
-All **346 operations** across **20 resource families** are covered — the full
+All **349 operations** across **20 resource families** are covered — the full
 OpenAPI surface, validated on every build:
 
 | Family | Highlights |
@@ -49,7 +49,7 @@ OpenAPI surface, validated on every build:
 | **Pricing** | v1 Voice / Phone Numbers / Messaging + v2 Voice / Trunking country rates. |
 | **SIP** | Domains, CredentialLists, IpAccessControlLists, auth mappings, registered endpoints. |
 | **Routes V2** | Inbound Processing Region for SIP Domains and Phone Numbers. |
-| **Voice Admin v1** | BYOC trunks, connection policies, IP records, source IP mappings. |
+| **Voice Admin v1** | BYOC trunks, connection policies, IP records, source IP mappings, archived-call deletion, Calls Day exports. |
 | **Conversations v1** | Account-level Conversations surface — on `{{conversationsBaseUrl}}`. |
 | **Conversation Services v1** | Service-scoped Conversations mirror — on `{{conversationsBaseUrl}}`. |
 | **Messaging Service v1** | Messaging Service + sender phone-number pool — on `{{messagingBaseUrl}}`. |

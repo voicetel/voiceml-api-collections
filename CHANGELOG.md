@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.12] - 2026-12-21
+
+### Added
+- Canonical OpenAPI snapshot 0.9.12 with `DELETE /v1/Archives/{Date}/Calls/{Sid}`
+  (`voice.v1.archives.delete`) and the `VoiceV1ArchivedCall` tag/group for
+  deleting archived call records from Bulk Export.
+- Added `GET /v1/Exports/Calls/Days` and
+  `GET /v1/Exports/Calls/Days/{Day}` (`voice.v1.exportDays.list` and
+  `voice.v1.exportDays.fetch`) with the `VoiceV1ExportDay` tag/group for Calls
+  Day files.
+- The operations are included in both Postman and Bruno under **Voice Admin v1**.
+  All 349 operationIds are covered in both collections.
+
+### Changed
+- README, Postman, and Bruno current version metadata is 0.9.12.
+
 ## [0.9.11] - 2026-12-21
 
 ### Changed

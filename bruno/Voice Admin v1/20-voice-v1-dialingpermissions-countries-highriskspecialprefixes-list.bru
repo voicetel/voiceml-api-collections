@@ -1,0 +1,33 @@
+meta {
+  name: Voice Admin v1 voice.v1.dialingPermissions.countries.highRiskSpecialPrefixes.list
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/v1/DialingPermissions/Countries/:IsoCode/HighRiskSpecialPrefixes
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IsoCode: <IsoCode>
+}
+
+query {
+  ~PageSize:
+  ~Page:
+  ~PageToken:
+}
+
+docs {
+**List a country's HighRiskSpecialPrefixes**
+Twilio's high-risk special prefixes for the code, in its order. Twilio
+keeps lists for ZZ (prefixes of no country) and for AC, CA, CN, CU,
+IR, KP, SY and TV, which have no Countries entry.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.dialingPermissions.countries.highRiskSpecialPrefixes.list`
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Voice Admin v1 voice.v1.archives.delete
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{baseUrl}}/v1/Archives/:Date/Calls/:Sid
+  body: none
+  auth: inherit
+}
+
+params:path {
+  Date: <Date>
+  Sid: <Sid>
+}
+
+docs {
+**Delete an archived call record from Bulk Export**
+Deletes the archived call record from Bulk Export. This does not
+also delete the record from the Voice API. Unknown calls and
+repeated deletion are idempotent 204 responses.
+
+
+Returns **204 No Content** on success — no response body.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.archives.delete`
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Voice Admin v1 voice.v1.exportDays.list
+  type: http
+  seq: 21
+}
+
+get {
+  url: {{baseUrl}}/v1/Exports/Calls/Days
+  body: none
+  auth: inherit
+}
+
+docs {
+**List exported Calls days**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v1.exportDays.list`
+}
