@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.13] - 2026-12-22
+
+### Added
+- Canonical OpenAPI snapshot 0.9.13 with
+  `POST /2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json`
+  (`sip_credentials.provision_codes.create`). This VoiceML extension mints a
+  single-use, 30-day device provisioning activation code for one SIP Credential.
+- The request is included in both Postman and Bruno under **SIP**, with the
+  `Domain` form field, optional `Idempotency-Key` header, and 201
+  `SipProvisionCode` response. All 350 operationIds are covered in both formats.
+
+### Changed
+- README, Postman, and Bruno current version metadata is 0.9.13.
+
 ## [0.9.12] - 2026-12-21
 
 ### Added

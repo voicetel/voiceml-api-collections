@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.12"
+  version: "0.9.13"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -1578,6 +1578,17 @@ components:
         date_created:        { type: [string, "null"], format: date-time-rfc-2822 }
         date_updated:        { type: [string, "null"], format: date-time-rfc-2822 }
         uri:                 { type: [string, "null"]}
+
+    SipProvisionCode:
+      type: object
+      description: |
+        Single-use device provisioning activation code minted for one SIP
+        Credential. VoiceML extension.
+      required: [sid, code, expires_at]
+      properties:
+        sid:        { type: string, pattern: '^PG[0-9a-f]{32}$', example: "PG0123456789abcdef0123456789abcdef" }
+        code:       { type: string, pattern: '^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$', example: "AB12-CD34" }
+        expires_at: { type: string, format: date-time, example: "2027-01-21T10:00:00Z" }
 
     SipCredentialListPage:
       type: object
@@ -5301,6 +5312,48 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/InternalServerError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json:
+    parameters:
+      - $ref: '#/components/parameters/AccountSid'
+      - $ref: '#/components/parameters/SipParentCredentialListSid'
+      - $ref: '#/components/parameters/SipCredentialSid'
+    post:
+      operationId: sip_credentials.provision_codes.create
+      tags: [Api20100401SipCredential]
+      summary: Mint a device provisioning activation code for a SIP Credential
+      description: |
+        VoiceML extension: mints a single-use activation code that lets a
+        SIP device configure itself through `POST /v1/provision`. The code
+        is valid for 30 days and can be redeemed by one device. Not part of
+        Twilio's API surface.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                Domain: { type: string, description: "Bare provisioning domain label under vml.voice.tel (for example `acme`), or the full `<label>.vml.voice.tel` name." }
+      responses:
+        '201':
+          description: Provisioning activation code (shown once).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SipProvisionCode' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503':
+          description: Provisioning is not enabled or SIP credentials are not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '409': { $ref: '#/components/responses/IdempotencyConflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /2010-04-01/Accounts/{AccountSid}/SIP/IpAccessControlLists.json:
