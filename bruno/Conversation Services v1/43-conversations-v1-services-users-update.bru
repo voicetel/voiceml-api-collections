@@ -1,0 +1,31 @@
+meta {
+  name: Conversation Services v1 conversations.v1.services.users.update
+  type: http
+  seq: 43
+}
+
+post {
+  url: {{baseUrl}}/v1/Services/:ChatServiceSid/Users/:Sid
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  ChatServiceSid: <ChatServiceSid>
+  Sid: <Sid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Update a service-scoped User**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.services.users.update`
+}

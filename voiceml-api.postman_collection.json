@@ -1,15 +1,15 @@
 {
   "info": {
-    "_postman_id": "voiceml-api-v0-9-13",
-    "name": "VoiceML API (v0.9.13)",
-    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.13** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
+    "_postman_id": "voiceml-api-v0-9-16",
+    "name": "VoiceML API (v0.9.16)",
+    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.16** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "contact": {
       "name": "VoiceTel",
       "email": "support@voicetel.com",
       "url": "https://voicetel.com"
     },
-    "version": "0.9.13"
+    "version": "0.9.16"
   },
   "auth": {
     "type": "basic",
@@ -10917,6 +10917,41 @@
           "response": []
         },
         {
+          "name": "Conversations v1 · conversations.v1.conversations.messages.channelMetadata.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/ChannelMetadata",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Conversations",
+                ":ConversationSid",
+                "Messages",
+                ":MessageSid",
+                "ChannelMetadata"
+              ],
+              "variable": [
+                {
+                  "key": "ConversationSid",
+                  "value": "<ConversationSid>",
+                  "description": "Path parameter: ConversationSid"
+                },
+                {
+                  "key": "MessageSid",
+                  "value": "<MessageSid>",
+                  "description": "Path parameter: MessageSid"
+                }
+              ]
+            },
+            "description": "**Fetch a message's channel metadata**\nThe channel data of a message. For a chat message `type` and `data`\nare null, as on live Twilio (2026-12-21).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.conversations.messages.channelMetadata.fetch`"
+          },
+          "response": []
+        },
+        {
           "name": "Conversations v1 · conversations.v1.conversations.messages.receipts.list",
           "request": {
             "method": "GET",
@@ -13025,6 +13060,48 @@
           "response": []
         },
         {
+          "name": "Conversation Services v1 · conversations.v1.services.conversations.messages.channelMetadata.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Messages/:MessageSid/ChannelMetadata",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Services",
+                ":ChatServiceSid",
+                "Conversations",
+                ":ConversationSid",
+                "Messages",
+                ":MessageSid",
+                "ChannelMetadata"
+              ],
+              "variable": [
+                {
+                  "key": "ChatServiceSid",
+                  "value": "<ChatServiceSid>",
+                  "description": "Path parameter: ChatServiceSid"
+                },
+                {
+                  "key": "ConversationSid",
+                  "value": "<ConversationSid>",
+                  "description": "Path parameter: ConversationSid"
+                },
+                {
+                  "key": "MessageSid",
+                  "value": "<MessageSid>",
+                  "description": "Path parameter: MessageSid"
+                }
+              ]
+            },
+            "description": "**Fetch a message's channel metadata**\nThe channel data of a message. For a chat message `type` and `data`\nare null, as on live Twilio (2026-12-21).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.conversations.messages.channelMetadata.fetch`"
+          },
+          "response": []
+        },
+        {
           "name": "Conversation Services v1 · conversations.v1.services.conversations.messages.receipts.list",
           "request": {
             "method": "GET",
@@ -14162,6 +14239,138 @@
               ]
             },
             "description": "**List service-scoped User Conversations**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.userConversations.list`"
+          },
+          "response": []
+        },
+        {
+          "name": "Conversation Services v1 · conversations.v1.services.users.userConversations.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users/:UserSid/Conversations/:ConversationSid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Services",
+                ":ChatServiceSid",
+                "Users",
+                ":UserSid",
+                "Conversations",
+                ":ConversationSid"
+              ],
+              "variable": [
+                {
+                  "key": "ChatServiceSid",
+                  "value": "<ChatServiceSid>",
+                  "description": "Path parameter: ChatServiceSid"
+                },
+                {
+                  "key": "UserSid",
+                  "value": "<UserSid>",
+                  "description": "Path parameter: UserSid"
+                },
+                {
+                  "key": "ConversationSid",
+                  "value": "<ConversationSid>",
+                  "description": "Path parameter: ConversationSid"
+                }
+              ]
+            },
+            "description": "**Fetch a service-scoped User Conversation**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.userConversations.fetch`"
+          },
+          "response": []
+        },
+        {
+          "name": "Conversation Services v1 · conversations.v1.services.users.userConversations.update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users/:UserSid/Conversations/:ConversationSid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Services",
+                ":ChatServiceSid",
+                "Users",
+                ":UserSid",
+                "Conversations",
+                ":ConversationSid"
+              ],
+              "variable": [
+                {
+                  "key": "ChatServiceSid",
+                  "value": "<ChatServiceSid>",
+                  "description": "Path parameter: ChatServiceSid"
+                },
+                {
+                  "key": "UserSid",
+                  "value": "<UserSid>",
+                  "description": "Path parameter: UserSid"
+                },
+                {
+                  "key": "ConversationSid",
+                  "value": "<ConversationSid>",
+                  "description": "Path parameter: ConversationSid"
+                }
+              ]
+            },
+            "description": "**Update a service-scoped User Conversation**\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.userConversations.update`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Conversation Services v1 · conversations.v1.services.users.userConversations.delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/Services/:ChatServiceSid/Users/:UserSid/Conversations/:ConversationSid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "Services",
+                ":ChatServiceSid",
+                "Users",
+                ":UserSid",
+                "Conversations",
+                ":ConversationSid"
+              ],
+              "variable": [
+                {
+                  "key": "ChatServiceSid",
+                  "value": "<ChatServiceSid>",
+                  "description": "Path parameter: ChatServiceSid"
+                },
+                {
+                  "key": "UserSid",
+                  "value": "<UserSid>",
+                  "description": "Path parameter: UserSid"
+                },
+                {
+                  "key": "ConversationSid",
+                  "value": "<ConversationSid>",
+                  "description": "Path parameter: ConversationSid"
+                }
+              ]
+            },
+            "description": "**Remove a User from a service's Conversation**\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `conversations.v1.services.users.userConversations.delete`"
           },
           "response": []
         }

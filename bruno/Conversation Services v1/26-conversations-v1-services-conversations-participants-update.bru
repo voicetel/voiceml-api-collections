@@ -1,0 +1,32 @@
+meta {
+  name: Conversation Services v1 conversations.v1.services.conversations.participants.update
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/v1/Services/:ChatServiceSid/Conversations/:ConversationSid/Participants/:ParticipantSid
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  ChatServiceSid: <ChatServiceSid>
+  ConversationSid: <ConversationSid>
+  ParticipantSid: <ParticipantSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Update a service-scoped Participant**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.services.conversations.participants.update`
+}

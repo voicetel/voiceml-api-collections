@@ -1,0 +1,28 @@
+meta {
+  name: Conversations v1 conversations.v1.services.list
+  type: http
+  seq: 45
+}
+
+get {
+  url: {{conversationsBaseUrl}}/v1/Services
+  body: none
+  auth: inherit
+}
+
+query {
+  ~PageSize:
+  ~Page:
+  ~PageToken:
+}
+
+docs {
+**List Conversation Services or Messaging Services**
+Shared path (see ServicesSharedListResponse) — dispatches by
+Host header, same as create.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.services.list`
+}
