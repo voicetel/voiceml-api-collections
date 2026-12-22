@@ -198,6 +198,7 @@ const TAG_TO_FOLDER = {
   ConversationsV1Conversation: 'Conversations v1',
   ConversationsV1ConversationMessage: 'Conversations v1',
   ConversationsV1ConversationMessageReceipt: 'Conversations v1',
+  ConversationsV1ConversationMessageChannelMetadata: 'Conversations v1',
   ConversationsV1ConversationParticipant: 'Conversations v1',
   ConversationsV1ConversationScopedWebhook: 'Conversations v1',
   ConversationsV1ConversationWithParticipants: 'Conversations v1',
@@ -542,6 +543,14 @@ function folderForTag(tag) {
   return folder;
 }
 
+function folderForOperation(tag, path) {
+  // ChannelMetadata has one shared tag for its account- and service-scoped paths.
+  if (tag === 'ConversationsV1ConversationMessageChannelMetadata' && path.startsWith('/v1/Services/')) {
+    return 'Conversation Services v1';
+  }
+  return folderForTag(tag);
+}
+
 // ---- collect all operations ----------------------------------------------
 
 const operations = [];
@@ -552,7 +561,7 @@ for (const [path, item] of Object.entries(spec.paths)) {
     const tags = op.tags || ['Untagged'];
     const tag = tags[0];
     operations.push({
-      folder: folderForTag(tag),
+      folder: folderForOperation(tag, path),
       tag,
       tags,
       opId: op.operationId,

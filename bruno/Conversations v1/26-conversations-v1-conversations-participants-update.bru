@@ -1,0 +1,31 @@
+meta {
+  name: Conversations v1 conversations.v1.conversations.participants.update
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/v1/Conversations/:ConversationSid/Participants/:ParticipantSid
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  ConversationSid: <ConversationSid>
+  ParticipantSid: <ParticipantSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Update a Conversation Participant**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.conversations.participants.update`
+}

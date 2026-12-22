@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.16] - 2026-12-22
+
+### Added
+- Canonical OpenAPI 0.9.16 with ChannelMetadata fetch on account- and
+  service-scoped Conversation Messages, plus service-scoped User Conversation
+  fetch, update, and delete requests.
+- Account- and service-scoped webhook create/update requests include
+  `Configuration.Filters`, `Configuration.Triggers`, and `ReplayAfter`.
+- All 355 operationIds are covered in both Postman and Bruno.
+
+### Changed
+- Conversation Message Receipt `status` is nullable, and the configuration
+  address list uses the canonical `address_configurations` property.
+- README, Postman, and Bruno current version metadata is 0.9.16.
+
+### Fixed
+- The SIP provisioning-code example is `AB23-CDEF`, which satisfies the
+  canonical alphabet; the code schema now declares `minLength` and `maxLength`
+  of 9 alongside its existing pattern.
+
 ## [0.9.13] - 2026-12-22
 
 ### Added

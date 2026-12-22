@@ -1,0 +1,33 @@
+meta {
+  name: Conversations v1 conversations.v1.conversations.participants.create
+  type: http
+  seq: 24
+}
+
+post {
+  url: {{baseUrl}}/v1/Conversations/:ConversationSid/Participants
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  ConversationSid: <ConversationSid>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+}
+
+docs {
+**Create a Conversation Participant**
+Adds a participant to the conversation — a chat `Identity` or an SMS
+`MessagingBinding.Address`. `Attributes` defaults to `{}`.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.conversations.participants.create`
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Conversations v1 conversations.v1.conversations.messages.channelMetadata.fetch
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/v1/Conversations/:ConversationSid/Messages/:MessageSid/ChannelMetadata
+  body: none
+  auth: inherit
+}
+
+params:path {
+  ConversationSid: <ConversationSid>
+  MessageSid: <MessageSid>
+}
+
+docs {
+**Fetch a message's channel metadata**
+The channel data of a message. For a chat message `type` and `data`
+are null, as on live Twilio (2026-12-21).
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.conversations.messages.channelMetadata.fetch`
+}

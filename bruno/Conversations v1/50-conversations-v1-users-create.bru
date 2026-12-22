@@ -1,0 +1,27 @@
+meta {
+  name: Conversations v1 conversations.v1.users.create
+  type: http
+  seq: 50
+}
+
+post {
+  url: {{baseUrl}}/v1/Users
+  body: urlencoded
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  Identity:
+}
+
+docs {
+**Create a User**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `conversations.v1.users.create`
+}
