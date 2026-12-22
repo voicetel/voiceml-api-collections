@@ -112,6 +112,7 @@ const FRIENDLY_NAMES = {
   'alerts.fetch': 'Monitor · Fetch alert',
   'accounts.rotateKey': 'Account · Rotate API key',
   'messages.feedback.create': 'Messages · Submit feedback',
+  'sip_credentials.provision_codes.create': 'SIP · Create credential provisioning code',
   'queues.create': 'Queues · Create',
   'queues.list': 'Queues · List',
   'queues.fetch': 'Queues · Fetch',
@@ -283,7 +284,7 @@ const FOLDER_DESCRIPTIONS = {
   OutgoingCallerIds:
     'Verified caller IDs — list, fetch, update, delete verified caller IDs; create a ValidationRequest to start the phone-verify flow.',
   SIP:
-    'SIP Trunking surface — Domains, CredentialLists + Credentials, IpAccessControlLists + IpAddresses, and Domain-to-CredentialList / IpAccessControlList mappings under historical, Auth/Calls, and Auth/Registrations namespaces.',
+    'SIP Trunking surface — Domains, CredentialLists + Credentials (including VoiceML device provisioning codes), IpAccessControlLists + IpAddresses, and Domain-to-CredentialList / IpAccessControlList mappings under historical, Auth/Calls, and Auth/Registrations namespaces.',
   'Routes V2':
     'routes/v2 Inbound Processing Region — fetch / update voice region binding for SIP Domains and Phone Numbers (account resolved from HTTP Basic auth).',
   'Voice Admin v1':
@@ -352,9 +353,12 @@ function exampleFromSchema(schema, depth = 0) {
 }
 
 // Explicit body templates for ops whose schema defaults don't surface every
-// documented field. Keyed by operationId; merged on top of the schema-derived
-// example so SDK users see the full Twilio-compatible field set.
+// documented field or a useful example. Keyed by operationId; merged on top of
+// the schema-derived example so users see the complete documented request.
 const BODY_TEMPLATE_OVERRIDES = {
+  'sip_credentials.provision_codes.create': {
+    Domain: 'acme',
+  },
   'messages.create': {
     To: '',
     From: '',
