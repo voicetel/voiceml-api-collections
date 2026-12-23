@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.16"
+  version: "0.9.18"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -2990,11 +2990,11 @@ components:
         friendly_name:                { type: string }
         date_created:                 { type: string, format: date-time }
         date_updated:                 { type: string, format: date-time }
-        inbound_request_url:          { type: string }
+        inbound_request_url:          { type: [string, "null"], description: "null until a request names it; \"\" once named empty (as on Twilio)." }
         inbound_method:               { type: string, enum: [GET, POST] }
-        fallback_url:                 { type: string }
+        fallback_url:                 { type: [string, "null"], description: "null until a request names it; \"\" once named empty (as on Twilio)." }
         fallback_method:              { type: string, enum: [GET, POST] }
-        status_callback:              { type: string }
+        status_callback:              { type: [string, "null"], description: "null until a request names it; \"\" once named empty (as on Twilio)." }
         sticky_sender:                { type: boolean }
         mms_converter:                { type: boolean }
         smart_encoding:                { type: boolean }
@@ -3004,7 +3004,9 @@ components:
         synchronous_validation:        { type: boolean }
         validity_period:               { type: integer }
         url:                           { type: string, format: uri }
+        links:                         { type: object, additionalProperties: { type: string, format: uri }, description: "The service's sub-resources: alpha_senders, channel_senders, destination_alpha_senders, messages, phone_numbers, short_codes, us_app_to_person, us_app_to_person_usecases." }
         usecase:                       { type: string }
+        us_app_to_person_registered:   { type: boolean }
         use_inbound_webhook_on_number: { type: boolean }
         advanced_opt_out:              { type: boolean, description: "VoiceML extension: when on, the inbound webhook carries OptOutType=START|STOP|HELP for keyword matches (#282). Twilio exposes this toggle in the Console only, not on the REST resource." }
 
@@ -9064,8 +9066,13 @@ paths:
         Deletes the archived call record from Bulk Export. This does not
         also delete the record from the Voice API. Unknown calls and
         repeated deletion are idempotent 204 responses.
+
+        The 204 acknowledges the deletion request. The record is removed
+        from the archive files asynchronously, when the day's file is
+        rewritten; it can still appear in a download for a while after the
+        204.
       responses:
-        '204': { description: The archived call was deleted or was already absent. }
+        '204': { description: "The deletion was accepted, or the archived call was already absent. The archive files are rewritten asynchronously." }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -9075,6 +9082,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: 20500 — archive deletion is not configured on this deployment (the archive store cannot record deletions).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /v1/Exports/Calls/Days:
     get:
@@ -9088,6 +9100,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/VoiceV1ExportDayList' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 20404 — the deployment has no exported-day store (Bulk Export is not configured).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '500': { $ref: '#/components/responses/InternalServerError' }
 
   /v1/Exports/Calls/Days/{Day}:

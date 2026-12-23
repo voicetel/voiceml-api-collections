@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.18] - 2026-12-23
+
+### Changed
+- Canonical OpenAPI 0.9.18 with nullable Messaging Service URL fields and the
+  `links` and `us_app_to_person_registered` response fields.
+- Regenerated Postman and Bruno collections from the pinned 0.9.18 spec;
+  all 355 operationIds remain covered in both formats.
+
 ## [0.9.16] - 2026-12-22
 
 ### Added
