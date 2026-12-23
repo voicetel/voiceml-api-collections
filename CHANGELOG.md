@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.19] - 2026-12-23
+
+### Changed
+- Canonical OpenAPI 0.9.19 with repeatable service-scoped Bindings `BindingType`
+  and `Identity` query parameters, plus more precise Conversations error and 202
+  responses.
+- Regenerated Postman and Bruno collections from the pinned 0.9.19 spec; all 355
+  operationIds remain covered in both formats.
+
 ## [0.9.18] - 2026-12-23
 
 ### Changed
