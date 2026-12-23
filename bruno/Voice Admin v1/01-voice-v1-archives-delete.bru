@@ -21,6 +21,11 @@ Deletes the archived call record from Bulk Export. This does not
 also delete the record from the Voice API. Unknown calls and
 repeated deletion are idempotent 204 responses.
 
+The 204 acknowledges the deletion request. The record is removed
+from the archive files asynchronously, when the day's file is
+rewritten; it can still appear in a download for a while after the
+204.
+
 
 Returns **204 No Content** on success — no response body.
 
