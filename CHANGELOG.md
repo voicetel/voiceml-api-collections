@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.20] - 2026-12-24
+
+### Added
+- Canonical OpenAPI 0.9.20 from callBroadcast commit
+  `9a8b1f23f737a01fd348bdd6896b6ac9855e96e7` (JSON SHA-256
+  `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`) with
+  `sip_credentials.provision_codes.delete`, which revokes a SIP Credential
+  provisioning activation code and returns 204 without a response body.
+- The DELETE request is included in both Postman and Bruno under **SIP**, with
+  all four path parameters and no request body. All 356 operationIds are
+  covered in both formats.
+
+### Changed
+- README, Postman, and Bruno current version metadata is 0.9.20.
+
 ## [0.9.19] - 2026-12-23
 
 ### Changed

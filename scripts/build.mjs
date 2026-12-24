@@ -113,6 +113,7 @@ const FRIENDLY_NAMES = {
   'accounts.rotateKey': 'Account · Rotate API key',
   'messages.feedback.create': 'Messages · Submit feedback',
   'sip_credentials.provision_codes.create': 'SIP · Create credential provisioning code',
+  'sip_credentials.provision_codes.delete': 'SIP · Revoke credential provisioning code',
   'queues.create': 'Queues · Create',
   'queues.list': 'Queues · List',
   'queues.fetch': 'Queues · Fetch',
