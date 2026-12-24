@@ -1,0 +1,38 @@
+meta {
+  name: SIP sip_domains.create
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+  ~Idempotency-Key:
+}
+
+body:form-urlencoded {
+  DomainName:
+  VoiceFallbackUrl: https://voiceml.org/your-app/voice-fallback.xml
+  VoiceUrl: https://voiceml.org/your-app/voice.xml
+}
+
+docs {
+**Create a SIP Domain**
+Registers a SIP Domain — the SIP-ingress surface that routes
+inbound INVITEs to TwiML via `voice_url`. `DomainName` is
+required.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `sip_domains.create`
+}
