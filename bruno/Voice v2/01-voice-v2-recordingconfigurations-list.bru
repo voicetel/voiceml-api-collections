@@ -1,0 +1,25 @@
+meta {
+  name: Voice v2 · List recording configurations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v2/Configurations/Recording
+  body: none
+  auth: inherit
+}
+
+query {
+  ~pageSize:
+  ~pageToken:
+}
+
+docs {
+**List Recording Configurations**
+Oldest first. next_token is set only while more rows follow; meta.page_size is the number of items on the page.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v2.recordingConfigurations.list`
+}

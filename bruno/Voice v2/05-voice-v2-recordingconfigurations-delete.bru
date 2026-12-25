@@ -1,0 +1,25 @@
+meta {
+  name: Voice v2 · Delete recording configuration
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/v2/Configurations/Recording/:IdOrUniqueName
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IdOrUniqueName: <IdOrUniqueName>
+}
+
+docs {
+**Delete a Recording Configuration**
+
+Returns **204 No Content** on success — no response body.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v2.recordingConfigurations.delete`
+}

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.20"
+  version: "0.9.21"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -179,6 +179,11 @@ tags:
       Auth/Registrations mapping surfaces under `/SIP/Domains/{Sid}`.
       create/list/fetch/delete (no update); the response echoes the
       mapped list's shape. Twilio-compatible tag.
+  - name: VoiceV2RecordingConfiguration
+    x-displayName: Recording Configurations
+    description: |
+      Twilio Voice v2 Recording Configurations (voice.twilio.com/v2/Configurations/Recording):
+      reusable recording settings an account names by id (#821).
   - name: RoutesV2SipDomain
     x-displayName: SIP / Inbound Processing Region
     description: |
@@ -1491,6 +1496,82 @@ components:
         voice_region:  { type: [string, "null"], description: "Inbound Processing Region that handles inbound calls for this phone number." }
         date_created:  { type: [string, "null"], format: date-time }
         date_updated:  { type: [string, "null"], format: date-time }
+
+    VoiceV2RecordingConfigurationRequest:
+      type: object
+      required: [configuration]
+      properties:
+        unique_name:   { type: [string, "null"], pattern: '^(?![Dd][Ee][Ff][Aa][Uu][Ll][Tt])[a-zA-Z0-9-_]+$', minLength: 1, maxLength: 128 }
+        description:   { type: [string, "null"] }
+        configuration: { $ref: '#/components/schemas/VoiceV2RecordingConfigurationObject' }
+
+    VoiceV2RecordingConfigurationObject:
+      type: object
+      required: [configurationType]
+      properties:
+        configurationType: { type: string, enum: [Recording] }
+        compositionPolicy:
+          type: [object, "null"]
+          properties:
+            channels: { type: [string, "null"], enum: [dual, mono, null] }
+            track:    { type: [string, "null"], enum: [inbound, outbound, both, null] }
+            trim:     { type: [string, "null"], enum: [trim-silence, do-not-trim, null] }
+        callRecordingStatusCallback:       { $ref: '#/components/schemas/VoiceV2RecordingStatusCallback' }
+        conferenceRecordingStatusCallback: { $ref: '#/components/schemas/VoiceV2RecordingStatusCallback' }
+        features:
+          type: [array, "null"]
+          maxItems: 3
+          items:
+            type: object
+            required: [type, featureId]
+            properties:
+              type:        { type: string, enum: [transcriptionConfiguration] }
+              featureId:   { type: string }
+              description: { type: [string, "null"] }
+        mediaTransformations:
+          type: [array, "null"]
+          items:
+            type: object
+            required: [type, mediaTransformationId]
+            properties:
+              type:                  { type: string, enum: [redactionConfiguration] }
+              mediaTransformationId: { type: string }
+              description:           { type: [string, "null"] }
+
+    VoiceV2RecordingStatusCallback:
+      type: [object, "null"]
+      properties:
+        url:    { type: [string, "null"], format: uri }
+        method: { type: [string, "null"], enum: [GET, POST, null] }
+        events:
+          type: [array, "null"]
+          items: { type: string, enum: [in-progress, completed, absent, failed] }
+
+    VoiceV2RecordingConfiguration:
+      type: object
+      required: [account_sid, configuration, date_created, date_updated, description, id, unique_name]
+      properties:
+        account_sid:   { type: string, pattern: '^AC[0-9a-fA-F]{32}$' }
+        configuration: { $ref: '#/components/schemas/VoiceV2RecordingConfigurationObject' }
+        date_created:  { type: string, format: date-time }
+        date_updated:  { type: string, format: date-time }
+        description:   { type: [string, "null"] }
+        id:            { type: string, pattern: '^voice_recordingconfiguration_[0-9a-z]{26}$', example: "voice_recordingconfiguration_01manqhpqnfa38k84en03gqd4b" }
+        unique_name:   { type: [string, "null"] }
+
+    VoiceV2RecordingConfigurationList:
+      type: object
+      required: [content, meta]
+      properties:
+        content: { type: array, items: { $ref: '#/components/schemas/VoiceV2RecordingConfiguration' } }
+        meta:
+          type: object
+          properties:
+            direct_token:   { type: boolean }
+            list_key:       { type: string }
+            next_token:     { type: string }
+            page_size:      { type: integer }
+            previous_token: { type: string }
 
     SipDomainList:
       type: object
@@ -8936,6 +9017,136 @@ paths:
   # /Accounts/{AccountSid} segment — account resolves from HTTP Basic
   # auth. Dates ISO-8601; list responses carry the `meta` envelope.
   # ===================================================================
+
+  /v2/Configurations/Recording:
+    post:
+      operationId: voice.v2.recordingConfigurations.create
+      tags: [VoiceV2RecordingConfiguration]
+      summary: Create a Recording Configuration
+      description: |
+        Twilio Voice v2 Recording Configurations (voice.twilio.com/v2). JSON
+        body; the account is resolved from HTTP Basic auth. unique_name is
+        optional, unique per account, and must match
+        ^(?![Dd][Ee][Ff][Aa][Uu][Ll][Tt])[a-zA-Z0-9-_]+$ (1-128 characters).
+        The configuration echoes every known key (null when unset); unknown
+        keys are dropped and no defaults are filled in.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VoiceV2RecordingConfigurationRequest' }
+      responses:
+        '201':
+          description: The created Recording Configuration.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VoiceV2RecordingConfiguration' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '415':
+          description: The body is not JSON (Twilio error 20422).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: Configurations store not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    get:
+      operationId: voice.v2.recordingConfigurations.list
+      tags: [VoiceV2RecordingConfiguration]
+      summary: List Recording Configurations
+      description: Oldest first. next_token is set only while more rows follow; meta.page_size is the number of items on the page.
+      parameters:
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 1000 } }
+        - { name: pageToken, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: A page of Recording Configurations.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VoiceV2RecordingConfigurationList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: Configurations store not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /v2/Configurations/Recording/{IdOrUniqueName}:
+    parameters:
+      - name: IdOrUniqueName
+        in: path
+        required: true
+        schema: { type: string }
+        description: The configuration id; fetch also accepts the unique_name (update and delete answer 46007 for one).
+    get:
+      operationId: voice.v2.recordingConfigurations.fetch
+      tags: [VoiceV2RecordingConfiguration]
+      summary: Fetch a Recording Configuration
+      responses:
+        '200':
+          description: The Recording Configuration.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VoiceV2RecordingConfiguration' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: Configurations store not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    put:
+      operationId: voice.v2.recordingConfigurations.update
+      tags: [VoiceV2RecordingConfiguration]
+      summary: Replace a Recording Configuration
+      description: A full replace; an omitted unique_name or description becomes null. POST on this path answers 405.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VoiceV2RecordingConfigurationRequest' }
+      responses:
+        '200':
+          description: The updated Recording Configuration.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VoiceV2RecordingConfiguration' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '415':
+          description: The body is not JSON (Twilio error 20422).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: Configurations store not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    delete:
+      operationId: voice.v2.recordingConfigurations.delete
+      tags: [VoiceV2RecordingConfiguration]
+      summary: Delete a Recording Configuration
+      responses:
+        '204': { description: Deleted. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: Configurations store not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /v1/IpRecords:
     post:
       operationId: voice.v1.ipRecords.create

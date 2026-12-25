@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.9.21] - 2026-12-25
+
+### Added
+- Canonical OpenAPI 0.9.21 from callBroadcast commit
+  `2752c0c76a3ae41e7afbf94a5bfaaf36d3a88dfe` (JSON SHA-256
+  `08a01232fad6d3ee6d64f2e942b57b9b8e1de25ea8f6cac6e9dbee6640c07018`) with
+  `voice.v2.recordingConfigurations.list`, `create`, `fetch`, `update`, and
+  `delete` for `/v2/Configurations/Recording` and
+  `/v2/Configurations/Recording/{IdOrUniqueName}`.
+- The five requests use the default host (`{{baseUrl}}`), JSON bodies for
+  `POST`/`PUT` (no `.json` suffix), and `pageSize`/`pageToken` query parameters
+  for `list`. They appear in a new **Voice v2** folder in both Postman and Bruno,
+  with all **361 operations** covered in both formats.
+
+### Changed
+- README, Postman, and Bruno current version metadata is 0.9.21, and resource
+  family/folder count is 21.
+
 ## [0.9.20] - 2026-12-24
 
 ### Added
