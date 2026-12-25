@@ -1,0 +1,38 @@
+meta {
+  name: Voice v2 · Create recording configuration
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v2/Configurations/Recording
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "configuration": {
+      "configurationType": "Recording"
+    }
+  }
+}
+
+docs {
+**Create a Recording Configuration**
+Twilio Voice v2 Recording Configurations (voice.twilio.com/v2). JSON
+body; the account is resolved from HTTP Basic auth. unique_name is
+optional, unique per account, and must match
+^(?![Dd][Ee][Ff][Aa][Uu][Ll][Tt])[a-zA-Z0-9-_]+$ (1-128 characters).
+The configuration echoes every known key (null when unset); unknown
+keys are dropped and no defaults are filled in.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v2.recordingConfigurations.create`
+}

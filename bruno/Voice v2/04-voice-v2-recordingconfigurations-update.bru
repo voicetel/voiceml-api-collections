@@ -1,0 +1,36 @@
+meta {
+  name: Voice v2 · Update recording configuration
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/v2/Configurations/Recording/:IdOrUniqueName
+  body: json
+  auth: inherit
+}
+
+params:path {
+  IdOrUniqueName: <IdOrUniqueName>
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "configuration": {
+      "configurationType": "Recording"
+    }
+  }
+}
+
+docs {
+**Replace a Recording Configuration**
+A full replace; an omitted unique_name or description becomes null. POST on this path answers 405.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v2.recordingConfigurations.update`
+}

@@ -114,6 +114,11 @@ const FRIENDLY_NAMES = {
   'messages.feedback.create': 'Messages · Submit feedback',
   'sip_credentials.provision_codes.create': 'SIP · Create credential provisioning code',
   'sip_credentials.provision_codes.delete': 'SIP · Revoke credential provisioning code',
+  'voice.v2.recordingConfigurations.list': 'Voice v2 · List recording configurations',
+  'voice.v2.recordingConfigurations.create': 'Voice v2 · Create recording configuration',
+  'voice.v2.recordingConfigurations.fetch': 'Voice v2 · Fetch recording configuration',
+  'voice.v2.recordingConfigurations.update': 'Voice v2 · Update recording configuration',
+  'voice.v2.recordingConfigurations.delete': 'Voice v2 · Delete recording configuration',
   'queues.create': 'Queues · Create',
   'queues.list': 'Queues · List',
   'queues.fetch': 'Queues · Fetch',
@@ -185,6 +190,7 @@ const TAG_TO_FOLDER = {
   Api20100401SipIpAddress: 'SIP',
   RoutesV2SipDomain: 'Routes V2',
   RoutesV2PhoneNumber: 'Routes V2',
+  VoiceV2RecordingConfiguration: 'Voice v2',
   VoiceV1ByocTrunk: 'Voice Admin v1',
   VoiceV1BulkCountryUpdate: 'Voice Admin v1',
   VoiceV1Country: 'Voice Admin v1',
@@ -257,6 +263,7 @@ const FOLDER_ORDER = [
   'Pricing',
   'SIP',
   'Routes V2',
+  'Voice v2',
   'Voice Admin v1',
   'Conversations v1',
   'Conversation Services v1',
@@ -289,6 +296,8 @@ const FOLDER_DESCRIPTIONS = {
     'SIP Trunking surface — Domains, CredentialLists + Credentials (including VoiceML device provisioning codes), IpAccessControlLists + IpAddresses, and Domain-to-CredentialList / IpAccessControlList mappings under historical, Auth/Calls, and Auth/Registrations namespaces.',
   'Routes V2':
     'routes/v2 Inbound Processing Region — fetch / update voice region binding for SIP Domains and Phone Numbers (account resolved from HTTP Basic auth).',
+  'Voice v2':
+    'Voice v2 Recording Configurations (/v2/Configurations/Recording) — reusable recording settings CRUD on the default host (JSON request bodies, content/meta list envelope).',
   'Voice Admin v1':
     'voice/v1 administrative surface — BYOC Trunks, ConnectionPolicies (+ Targets), DialingPermissions Settings, SourceIpMappings, IpRecords, Archived Calls, Export Days.',
   'Conversations v1':

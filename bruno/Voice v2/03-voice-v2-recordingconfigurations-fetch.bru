@@ -1,0 +1,23 @@
+meta {
+  name: Voice v2 · Fetch recording configuration
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v2/Configurations/Recording/:IdOrUniqueName
+  body: none
+  auth: inherit
+}
+
+params:path {
+  IdOrUniqueName: <IdOrUniqueName>
+}
+
+docs {
+**Fetch a Recording Configuration**
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `voice.v2.recordingConfigurations.fetch`
+}
