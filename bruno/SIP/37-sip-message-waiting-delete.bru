@@ -1,0 +1,30 @@
+meta {
+  name: SIP · Clear message-waiting counts
+  type: http
+  seq: 37
+}
+
+delete {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/MessageWaiting/:Username.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  DomainSid: <DomainSid>
+  Username: <Username>
+}
+
+docs {
+**Forget a SIP Domain user's message-waiting counts (VoiceML extension)**
+Removes the counts and publishes zero counts, turning the lamp off.
+404 when none were reported.
+
+
+Returns **204 No Content** on success — no response body.
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `sip_message_waiting.delete`
+}

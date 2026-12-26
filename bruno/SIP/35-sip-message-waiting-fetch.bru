@@ -1,0 +1,29 @@
+meta {
+  name: SIP · Fetch message-waiting counts
+  type: http
+  seq: 35
+}
+
+get {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/MessageWaiting/:Username.json
+  body: none
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  DomainSid: <DomainSid>
+  Username: <Username>
+}
+
+docs {
+**Fetch a SIP Domain user's message-waiting counts (VoiceML extension)**
+VoiceML extension (#833): the voicemail counts the application that
+owns the user's mailbox last reported. 404 when none were reported.
+Twilio has no message-waiting indication for SIP registrations.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `sip_message_waiting.fetch`
+}

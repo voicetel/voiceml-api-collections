@@ -1,17 +1,18 @@
 meta {
-  name: SIP sip_ip_access_control_lists.create
+  name: SIP sip_ip_access_control_lists.update
   type: http
-  seq: 41
+  seq: 51
 }
 
 post {
-  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/IpAccessControlLists.json
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/IpAccessControlLists/:Sid.json
   body: urlencoded
   auth: inherit
 }
 
 params:path {
   AccountSid: {{accountSid}}
+  Sid: <Sid>
 }
 
 headers {
@@ -23,9 +24,9 @@ body:form-urlencoded {
 }
 
 docs {
-**Create a SIP IpAccessControlList**
+**Update a SIP IpAccessControlList (partial — only set fields are touched)**
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 
-OperationId: `sip_ip_access_control_lists.create`
+OperationId: `sip_ip_access_control_lists.update`
 }
