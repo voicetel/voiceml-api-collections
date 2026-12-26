@@ -114,6 +114,9 @@ const FRIENDLY_NAMES = {
   'messages.feedback.create': 'Messages · Submit feedback',
   'sip_credentials.provision_codes.create': 'SIP · Create credential provisioning code',
   'sip_credentials.provision_codes.delete': 'SIP · Revoke credential provisioning code',
+  'sip_message_waiting.fetch': 'SIP · Fetch message-waiting counts',
+  'sip_message_waiting.update': 'SIP · Report message-waiting counts',
+  'sip_message_waiting.delete': 'SIP · Clear message-waiting counts',
   'voice.v2.recordingConfigurations.list': 'Voice v2 · List recording configurations',
   'voice.v2.recordingConfigurations.create': 'Voice v2 · Create recording configuration',
   'voice.v2.recordingConfigurations.fetch': 'Voice v2 · Fetch recording configuration',
@@ -369,6 +372,10 @@ function exampleFromSchema(schema, depth = 0) {
 const BODY_TEMPLATE_OVERRIDES = {
   'sip_credentials.provision_codes.create': {
     Domain: 'acme',
+  },
+  'sip_message_waiting.update': {
+    NewMessages: 1,
+    OldMessages: 0,
   },
   'messages.create': {
     To: '',

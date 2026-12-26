@@ -1,15 +1,15 @@
 {
   "info": {
-    "_postman_id": "voiceml-api-v0-9-21",
-    "name": "VoiceML API (v0.9.21)",
-    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.21** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
+    "_postman_id": "voiceml-api-v0-9-22",
+    "name": "VoiceML API (v0.9.22)",
+    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.22** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "contact": {
       "name": "VoiceTel",
       "email": "support@voicetel.com",
       "url": "https://voicetel.com"
     },
-    "version": "0.9.21"
+    "version": "0.9.22"
   },
   "auth": {
     "type": "basic",
@@ -8265,6 +8265,152 @@
               ]
             },
             "description": "**Unmap an IpAccessControlList from a SIP Domain**\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_domain_ip_access_control_list_mappings.delete`"
+          },
+          "response": []
+        },
+        {
+          "name": "SIP · Fetch message-waiting counts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/MessageWaiting/:Username.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "SIP",
+                "Domains",
+                ":DomainSid",
+                "MessageWaiting",
+                ":Username.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "DomainSid",
+                  "value": "<DomainSid>",
+                  "description": "Path parameter: DomainSid"
+                },
+                {
+                  "key": "Username",
+                  "value": "<Username>",
+                  "description": "Path parameter: Username"
+                }
+              ]
+            },
+            "description": "**Fetch a SIP Domain user's message-waiting counts (VoiceML extension)**\nVoiceML extension (#833): the voicemail counts the application that\nowns the user's mailbox last reported. 404 when none were reported.\nTwilio has no message-waiting indication for SIP registrations.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_message_waiting.fetch`"
+          },
+          "response": []
+        },
+        {
+          "name": "SIP · Report message-waiting counts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/MessageWaiting/:Username.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "SIP",
+                "Domains",
+                ":DomainSid",
+                "MessageWaiting",
+                ":Username.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "DomainSid",
+                  "value": "<DomainSid>",
+                  "description": "Path parameter: DomainSid"
+                },
+                {
+                  "key": "Username",
+                  "value": "<Username>",
+                  "description": "Path parameter: Username"
+                }
+              ]
+            },
+            "description": "**Report a SIP Domain user's message-waiting counts (VoiceML extension)**\nStores the counts and publishes them to the SIP edge as an RFC 3842\nmessage-summary, so the user's subscribed phones light or clear the\nlamp (Messages-Waiting is yes when NewMessages > 0). Name at least\none count; an unnamed one keeps its stored value (0 the first\ntime). Neither named is 400 with code 20001 `NewMessages or\nOldMessages must exist in POST this.request.`; a value that is not a\nwhole number from 0 to 99999 is 20001, NewMessages checked first.\n201 on a user's first report, 200 after.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_message_waiting.update`",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "NewMessages",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "OldMessages",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SIP · Clear message-waiting counts",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/MessageWaiting/:Username.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "2010-04-01",
+                "Accounts",
+                ":AccountSid",
+                "SIP",
+                "Domains",
+                ":DomainSid",
+                "MessageWaiting",
+                ":Username.json"
+              ],
+              "variable": [
+                {
+                  "key": "AccountSid",
+                  "value": "{{accountSid}}",
+                  "description": "Path parameter: AccountSid"
+                },
+                {
+                  "key": "DomainSid",
+                  "value": "<DomainSid>",
+                  "description": "Path parameter: DomainSid"
+                },
+                {
+                  "key": "Username",
+                  "value": "<Username>",
+                  "description": "Path parameter: Username"
+                }
+              ]
+            },
+            "description": "**Forget a SIP Domain user's message-waiting counts (VoiceML extension)**\nRemoves the counts and publishes zero counts, turning the lamp off.\n404 when none were reported.\n\n\nReturns **204 No Content** on success — no response body.\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_message_waiting.delete`"
           },
           "response": []
         },

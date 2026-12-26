@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.9.22] - 2026-12-26
+
+### Added
+- Canonical OpenAPI 0.9.22 from callBroadcast commit
+  `8fd2901b` (JSON SHA-256
+  `3c3a1f2c93ff9c1ac8c3fd2fec95cdf1da0bf1ed0627dbb9bba347ac02886266`) with
+  `sip_message_waiting.fetch`, `sip_message_waiting.update` and
+  `sip_message_waiting.delete` for
+  `/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json`.
+- The three requests appear under **SIP** in both Postman and Bruno, with
+  `NewMessages` and `OldMessages` form examples for the report request, and all
+  **364 operations** are covered in both formats.
+
+### Changed
+- README, Postman, and Bruno current version metadata is 0.9.22; the resource
+  family/folder count stays 21.
+
 ## [0.9.21] - 2026-12-25
 
 ### Added

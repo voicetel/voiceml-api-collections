@@ -1,0 +1,43 @@
+meta {
+  name: SIP · Report message-waiting counts
+  type: http
+  seq: 36
+}
+
+post {
+  url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:DomainSid/MessageWaiting/:Username.json
+  body: urlencoded
+  auth: inherit
+}
+
+params:path {
+  AccountSid: {{accountSid}}
+  DomainSid: <DomainSid>
+  Username: <Username>
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  NewMessages: 1
+  OldMessages: 0
+}
+
+docs {
+**Report a SIP Domain user's message-waiting counts (VoiceML extension)**
+Stores the counts and publishes them to the SIP edge as an RFC 3842
+message-summary, so the user's subscribed phones light or clear the
+lamp (Messages-Waiting is yes when NewMessages > 0). Name at least
+one count; an unnamed one keeps its stored value (0 the first
+time). Neither named is 400 with code 20001 `NewMessages or
+OldMessages must exist in POST this.request.`; a value that is not a
+whole number from 0 to 99999 is 20001, NewMessages checked first.
+201 on a user's first report, 200 after.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `sip_message_waiting.update`
+}

@@ -1,10 +1,10 @@
 meta {
-  name: SIP sip_domains.fetch
+  name: SIP sip_domains.delete
   type: http
-  seq: 37
+  seq: 42
 }
 
-get {
+delete {
   url: {{baseUrl}}/2010-04-01/Accounts/:AccountSid/SIP/Domains/:Sid.json
   body: none
   auth: inherit
@@ -16,9 +16,11 @@ params:path {
 }
 
 docs {
-**Fetch a SIP Domain**
+**Delete a SIP Domain**
+
+Returns **204 No Content** on success — no response body.
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
 
-OperationId: `sip_domains.fetch`
+OperationId: `sip_domains.delete`
 }
