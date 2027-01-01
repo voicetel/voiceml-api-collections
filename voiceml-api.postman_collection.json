@@ -1,15 +1,15 @@
 {
   "info": {
-    "_postman_id": "voiceml-api-v0-9-22",
-    "name": "VoiceML API (v0.9.22)",
-    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.22** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
+    "_postman_id": "voiceml-api-v0-9-24",
+    "name": "VoiceML API (v0.9.24)",
+    "description": "# VoiceML API — Official Postman Collection\n\nVersion: **0.9.24** · Spec: OpenAPI 3.1 · Host: `https://voiceml.voicetel.com`\n\nTwilio-compatible REST surface for voice, SMS, and AMD. Every endpoint is grouped by resource family.\n\n## Auth model\n\nHTTP Basic Auth on all authenticated endpoints:\n- **Username** = your AccountSid (`AC` + 32 hex chars)\n- **Password** = your per-account API key\n\nThe username must match the `:AccountSid` path parameter on account-scoped routes.\n\nDiagnostic endpoints (`/health`, `/openapi.*`) require no authentication.\n\n## Documentation\n\n- API reference: https://voicetel.com/docs/api/v0.9/voiceml/\n- Validator: https://voicetel.com/voiceml/validator/\n- SDK catalogue: https://voicetel.com/docs/voiceml-sdks/",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "contact": {
       "name": "VoiceTel",
       "email": "support@voicetel.com",
       "url": "https://voicetel.com"
     },
-    "version": "0.9.22"
+    "version": "0.9.24"
   },
   "auth": {
     "type": "basic",
@@ -55,7 +55,7 @@
                 }
               ]
             },
-            "description": "**Fetch the account balance**\nReturns the account's current balance. VoiceML is operator-billed —\nthere is no per-tenant runtime balance ledger — so the balance is\nreported as a static zero in the account's currency. The response\nmirrors Twilio's Balance resource exactly.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `balance.fetch`"
+            "description": "**Fetch the account balance**\nReturns the account's current balance. The response fields follow\nTwilio's Balance resource. With the carrier billing bridge configured,\n`balance` and `currency` are live from carrier billing, keyed by the\naccount's SIP username; when the bridge cannot answer (unset, open\nbreaker, RPC failure, or an unspecified carrier value), the stub\nvalues `0.00` / `USD` are reported (#484).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `balance.fetch`"
           },
           "response": []
         },
@@ -1678,7 +1678,7 @@
                 }
               ]
             },
-            "description": "**Send a user-defined message on a live call**\nValidates `Content` presence (400/20001), call state (404/20404 or\n400/21220), JSON-object syntax (400/32702), and non-SDK leg refusals\n(400/400 for PSTN and PUBLIC_SIP calls) identically to Twilio (#406).\nActive Voice SDK `client:` delivery returns 201 with a KX resource and\nan in-dialog JSON MESSAGE to the client (#489).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `userDefinedMessages.create`",
+            "description": "**Send a user-defined message on a live call**\nValidates `Content` presence (400/20001), call state (404/20404 or\n400/21220), JSON-object syntax (400/32702), and non-SDK leg refusals\n(400/400 for PSTN and PUBLIC_SIP calls) with Twilio's error codes (#406).\nActive Voice SDK `client:` delivery returns 201 with a KX resource and\nan in-dialog JSON MESSAGE to the client (#489).\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `userDefinedMessages.create`",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -8446,7 +8446,7 @@
                 }
               ]
             },
-            "description": "**Fetch a SIP Domain's Recording setting (VoiceML extension)**\nVoiceML extension (#306): whether outbound calls the domain's\nregistered devices place are recorded. Twilio SIP Domains have no\nrecording setting; this mirrors Twilio Elastic SIP Trunking's\n`/v1/Trunks/{Sid}/Recording` body and answers exactly. A domain\nthat never set one is `do-not-record` / `do-not-trim`.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_domain_recording.fetch`"
+            "description": "**Fetch a SIP Domain's Recording setting (VoiceML extension)**\nVoiceML extension (#306): whether outbound calls the domain's\nregistered devices place are recorded. Twilio SIP Domains have no\nrecording setting; the request and response bodies follow Twilio's\nElastic SIP Trunking `/v1/Trunks/{Sid}/Recording` resource. A domain\nthat never set one is `do-not-record` / `do-not-trim`.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `sip_domain_recording.fetch`"
           },
           "response": []
         },
@@ -16300,6 +16300,44 @@
             "auth": {
               "type": "noauth"
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Diagnostics · meetingProvider.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/meeting-provider",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "meeting-provider"
+              ]
+            },
+            "description": "**Read the account's meeting provider keys (VoiceML extension)**\nVoiceML extension (#864), not a Twilio resource. Returns the\naccount's meeting SFU provider record including the secret value for\nthe dashboard's server-to-server use. TURN lives in `/v1/rtc-turn`\n(#887). Authenticated with HTTP Basic using the account SID and its\nprimary auth token (api_key); Twilio API keys (SK…/secret) are\nrefused. Requires the tenant's existing IP allowlist and rate limit.\n`Cache-Control: no-store`. 404 when no record exists. Every read\nwrites an audit line without secrets.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `meetingProvider.fetch`"
+          },
+          "response": []
+        },
+        {
+          "name": "Diagnostics · rtcTurnProvider.fetch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/rtc-turn",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "rtc-turn"
+              ]
+            },
+            "description": "**Read the account's shared RTC TURN configuration (VoiceML extension)**\nVoiceML extension (#887), not a Twilio resource. Returns the\naccount's shared Cloudflare TURN configuration including the secret\nvalue for the dashboard's server-to-server use by browser phone and\nmeetings. Authenticated with HTTP Basic using the account SID and its\nprimary auth token (api_key); Twilio API keys (SK…/secret) are\nrefused. Requires the tenant's existing IP allowlist and rate limit.\n`Cache-Control: no-store`. 404 when no record exists. Every read\nwrites an audit line without secrets.\n\n\nHTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.\n\nOperationId: `rtcTurnProvider.fetch`"
           },
           "response": []
         }

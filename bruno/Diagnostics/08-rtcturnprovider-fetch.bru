@@ -1,0 +1,28 @@
+meta {
+  name: Diagnostics rtcTurnProvider.fetch
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/v1/rtc-turn
+  body: none
+  auth: inherit
+}
+
+docs {
+**Read the account's shared RTC TURN configuration (VoiceML extension)**
+VoiceML extension (#887), not a Twilio resource. Returns the
+account's shared Cloudflare TURN configuration including the secret
+value for the dashboard's server-to-server use by browser phone and
+meetings. Authenticated with HTTP Basic using the account SID and its
+primary auth token (api_key); Twilio API keys (SK…/secret) are
+refused. Requires the tenant's existing IP allowlist and rate limit.
+`Cache-Control: no-store`. 404 when no record exists. Every read
+writes an audit line without secrets.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `rtcTurnProvider.fetch`
+}

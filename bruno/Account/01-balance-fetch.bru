@@ -16,10 +16,12 @@ params:path {
 
 docs {
 **Fetch the account balance**
-Returns the account's current balance. VoiceML is operator-billed —
-there is no per-tenant runtime balance ledger — so the balance is
-reported as a static zero in the account's currency. The response
-mirrors Twilio's Balance resource exactly.
+Returns the account's current balance. The response fields follow
+Twilio's Balance resource. With the carrier billing bridge configured,
+`balance` and `currency` are live from carrier billing, keyed by the
+account's SIP username; when the bridge cannot answer (unset, open
+breaker, RPC failure, or an unspecified carrier value), the stub
+values `0.00` / `USD` are reported (#484).
 
 
 HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.

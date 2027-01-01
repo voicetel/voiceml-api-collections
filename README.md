@@ -2,7 +2,7 @@
 
 Official **Postman** and **Bruno** collections for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible voice, SMS, and AMD, every endpoint pre-wired with HTTP Basic Auth.
 
-![Version](https://img.shields.io/badge/version-0.9.22-blue)
+![Version](https://img.shields.io/badge/version-0.9.24-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Postman](https://img.shields.io/badge/Postman-Collection_v2.1-orange)
 ![Bruno](https://img.shields.io/badge/Bruno-supported-purple)
@@ -32,7 +32,7 @@ Official **Postman** and **Bruno** collections for the [VoiceML REST API](https:
 | `scripts/build.mjs` | Regenerates both collections from the spec. |
 | `scripts/validate.mjs` | Asserts every `operationId` in the spec is represented in both collections. |
 
-All **364 operations** across **21 resource families** are covered — the full
+All **366 operations** across **21 resource families** are covered — the full
 OpenAPI surface, validated on every build:
 
 | Family | Highlights |
