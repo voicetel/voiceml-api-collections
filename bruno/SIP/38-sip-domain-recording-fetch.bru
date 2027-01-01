@@ -19,8 +19,8 @@ docs {
 **Fetch a SIP Domain's Recording setting (VoiceML extension)**
 VoiceML extension (#306): whether outbound calls the domain's
 registered devices place are recorded. Twilio SIP Domains have no
-recording setting; this mirrors Twilio Elastic SIP Trunking's
-`/v1/Trunks/{Sid}/Recording` body and answers exactly. A domain
+recording setting; the request and response bodies follow Twilio's
+Elastic SIP Trunking `/v1/Trunks/{Sid}/Recording` resource. A domain
 that never set one is `do-not-record` / `do-not-trim`.
 
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.22"
+  version: "0.9.24"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -3928,6 +3928,57 @@ components:
       properties:
         alerts: { type: array, items: { $ref: '#/components/schemas/MonitorV1Alert' } }
         meta:   { $ref: '#/components/schemas/VoiceV1Meta' }
+    MeetingProviderCredentials:
+      type: object
+      description: |
+        VoiceML extension (#864): a tenant's meeting SFU provider keys for
+        its own dashboard server-to-server read. This read returns the SFU
+        secret; no Twilio resource has this shape. TURN credentials live in
+        RTCTurnProviderCredentials (#887).
+      required: [provider, enabled, sfu_app_id, sfu_app_secret, updated_at]
+      properties:
+        provider:
+          type: string
+          enum: [cloudflare]
+          description: The meeting SFU provider (Cloudflare Realtime, BYO).
+        enabled:
+          type: boolean
+          description: Off keeps the keys and turns meetings off.
+        sfu_app_id:
+          type: string
+          description: Cloudflare Realtime SFU App ID.
+        sfu_app_secret:
+          type: string
+          description: Cloudflare Realtime SFU App Secret (secret; returned only on this read).
+        updated_at:
+          type: string
+          format: date-time
+          description: Last write timestamp (RFC 3339).
+    RTCTurnProviderCredentials:
+      type: object
+      description: |
+        VoiceML extension (#887): a tenant's shared Cloudflare TURN
+        configuration for all RTC clients (browser phone and meetings).
+        This read returns the TURN secret; no Twilio resource has this shape.
+      required: [provider, enabled, turn_key_id, turn_key_api_token, updated_at]
+      properties:
+        provider:
+          type: string
+          enum: [cloudflare]
+          description: The RTC TURN provider (Cloudflare, BYO).
+        enabled:
+          type: boolean
+          description: Off keeps the keys and uses STUN only.
+        turn_key_id:
+          type: string
+          description: Cloudflare TURN key ID.
+        turn_key_api_token:
+          type: string
+          description: Cloudflare TURN key API token (secret; returned only on this read).
+        updated_at:
+          type: string
+          format: date-time
+          description: Last write timestamp (RFC 3339).
 
   responses:
     Unauthorized:
@@ -5177,6 +5228,7 @@ paths:
             schema:
               type: object
               properties:
+                DomainName:                { type: string }
                 FriendlyName:              { type: string }
                 VoiceUrl: { type: string, format: uri, example: "https://voiceml.org/your-app/voice.xml" }
                 VoiceMethod:               { type: string, enum: [GET, POST] }
@@ -5749,8 +5801,8 @@ paths:
       description: |
         VoiceML extension (#306): whether outbound calls the domain's
         registered devices place are recorded. Twilio SIP Domains have no
-        recording setting; this mirrors Twilio Elastic SIP Trunking's
-        `/v1/Trunks/{Sid}/Recording` body and answers exactly. A domain
+        recording setting; the request and response bodies follow Twilio's
+        Elastic SIP Trunking `/v1/Trunks/{Sid}/Recording` resource. A domain
         that never set one is `do-not-record` / `do-not-trim`.
       responses:
         '200':
@@ -6705,10 +6757,12 @@ paths:
       tags: [Api20100401Balance]
       summary: Fetch the account balance
       description: |
-        Returns the account's current balance. VoiceML is operator-billed —
-        there is no per-tenant runtime balance ledger — so the balance is
-        reported as a static zero in the account's currency. The response
-        mirrors Twilio's Balance resource exactly.
+        Returns the account's current balance. The response fields follow
+        Twilio's Balance resource. With the carrier billing bridge configured,
+        `balance` and `currency` are live from carrier billing, keyed by the
+        account's SIP username; when the bridge cannot answer (unset, open
+        breaker, RPC failure, or an unspecified carrier value), the stub
+        values `0.00` / `USD` are reported (#484).
       responses:
         '200':
           description: The account balance.
@@ -6718,8 +6772,8 @@ paths:
                 type: object
                 properties:
                   account_sid: { type: [string, "null"], description: "The unique SID identifier of the Account." }
-                  balance:     { type: [string, "null"], description: "The balance of the Account, in units specified by the currency. VoiceML reports a static zero." }
-                  currency:    { type: [string, "null"], description: "The units of currency for the account balance." }
+                  balance:     { type: [string, "null"], description: "The balance of the Account, in units specified by the currency. Live from carrier billing when the billing bridge answers; otherwise the fallback stub value 0.00." }
+                  currency:    { type: [string, "null"], description: "The units of currency for the account balance. Live from carrier billing when the billing bridge answers; otherwise the fallback stub value USD." }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '500': { $ref: '#/components/responses/InternalServerError' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -7599,7 +7653,7 @@ paths:
       description: |
         Validates `Content` presence (400/20001), call state (404/20404 or
         400/21220), JSON-object syntax (400/32702), and non-SDK leg refusals
-        (400/400 for PSTN and PUBLIC_SIP calls) identically to Twilio (#406).
+        (400/400 for PSTN and PUBLIC_SIP calls) with Twilio's error codes (#406).
         Active Voice SDK `client:` delivery returns 201 with a KX resource and
         an in-dialog JSON MESSAGE to the client (#489).
       parameters:
@@ -13334,6 +13388,70 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '500': { $ref: '#/components/responses/InternalServerError' }
+  /v1/meeting-provider:
+    get:
+      operationId: meetingProvider.fetch
+      tags: [Diagnostic]
+      summary: Read the account's meeting provider keys (VoiceML extension)
+      description: |
+        VoiceML extension (#864), not a Twilio resource. Returns the
+        account's meeting SFU provider record including the secret value for
+        the dashboard's server-to-server use. TURN lives in `/v1/rtc-turn`
+        (#887). Authenticated with HTTP Basic using the account SID and its
+        primary auth token (api_key); Twilio API keys (SK…/secret) are
+        refused. Requires the tenant's existing IP allowlist and rate limit.
+        `Cache-Control: no-store`. 404 when no record exists. Every read
+        writes an audit line without secrets.
+      responses:
+        '200':
+          description: The account's meeting provider record (secret included).
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeetingProviderCredentials' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: Account store not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /v1/rtc-turn:
+    get:
+      operationId: rtcTurnProvider.fetch
+      tags: [Diagnostic]
+      summary: Read the account's shared RTC TURN configuration (VoiceML extension)
+      description: |
+        VoiceML extension (#887), not a Twilio resource. Returns the
+        account's shared Cloudflare TURN configuration including the secret
+        value for the dashboard's server-to-server use by browser phone and
+        meetings. Authenticated with HTTP Basic using the account SID and its
+        primary auth token (api_key); Twilio API keys (SK…/secret) are
+        refused. Requires the tenant's existing IP allowlist and rate limit.
+        `Cache-Control: no-store`. 404 when no record exists. Every read
+        writes an audit line without secrets.
+      responses:
+        '200':
+          description: The account's RTC TURN record (secret included).
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RTCTurnProviderCredentials' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503':
+          description: Account store not configured.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /v2/Trunking/Countries:
     get:
       operationId: pricing.v2.trunking.countries.list

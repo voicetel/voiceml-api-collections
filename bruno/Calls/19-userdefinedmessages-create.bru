@@ -28,7 +28,7 @@ docs {
 **Send a user-defined message on a live call**
 Validates `Content` presence (400/20001), call state (404/20404 or
 400/21220), JSON-object syntax (400/32702), and non-SDK leg refusals
-(400/400 for PSTN and PUBLIC_SIP calls) identically to Twilio (#406).
+(400/400 for PSTN and PUBLIC_SIP calls) with Twilio's error codes (#406).
 Active Voice SDK `client:` delivery returns 201 with a KX resource and
 an in-dialog JSON MESSAGE to the client (#489).
 

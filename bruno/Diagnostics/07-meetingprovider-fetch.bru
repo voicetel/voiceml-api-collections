@@ -1,0 +1,28 @@
+meta {
+  name: Diagnostics meetingProvider.fetch
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/v1/meeting-provider
+  body: none
+  auth: inherit
+}
+
+docs {
+**Read the account's meeting provider keys (VoiceML extension)**
+VoiceML extension (#864), not a Twilio resource. Returns the
+account's meeting SFU provider record including the secret value for
+the dashboard's server-to-server use. TURN lives in `/v1/rtc-turn`
+(#887). Authenticated with HTTP Basic using the account SID and its
+primary auth token (api_key); Twilio API keys (SK…/secret) are
+refused. Requires the tenant's existing IP allowlist and rate limit.
+`Cache-Control: no-store`. 404 when no record exists. Every read
+writes an audit line without secrets.
+
+
+HTTP Basic Auth: username = `{{accountSid}}`, password = `{{apiKey}}`.
+
+OperationId: `meetingProvider.fetch`
+}

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.24] - 2027-01-01
+
+### Changed
+- Canonical OpenAPI 0.9.24 from callBroadcast merge
+  `3342920b84026208fe26e28b74e3320f9c999f7c` (PR #775), with JSON SHA-256
+  `1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d` and
+  YAML SHA-256 `aef2d9858456381e726ab8d5f24386ab0671039efdc06a263770b272042bbe9b`.
+- Updated the Balance endpoint and `balance`/`currency` descriptions for live
+  carrier-billing values and fallback stubs. Relative to the 0.9.23 source
+  parent, the 0.9.24 change makes no runtime operation or schema-type changes.
+- Regenerated Postman and Bruno collections; README and collection version
+  metadata are 0.9.24. All **366 operationIds** are covered in both formats.
+
 ## [0.9.22] - 2026-12-26
 
 ### Added
