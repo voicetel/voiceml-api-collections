@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.25] - 2027-01-01
+
+### Changed
+- Canonical OpenAPI 0.9.25 from callBroadcast commit
+  `af61d52ee270455bae1684b20f845fb3bb007ea9`, with JSON SHA-256
+  `39ff1d105e50da0d04ead719b9fb1c06e90fe6fb63c8c2287df3b3fff280881e` and
+  YAML SHA-256 `891d787202e4bfec363cc5353dc397c304063b9d56ad7afdcfd72d9721fc02b1`.
+- Made `ConversationsV1ServiceWebhookConfiguration.method` nullable
+  (`type: [string, "null"]`, `enum: [GET, POST, null]`); no runtime operations
+  were added or removed.
+- Regenerated Postman and Bruno collections; README and collection version
+  metadata are 0.9.25. All **366 operationIds** are covered in both formats.
+
 ## [0.9.24] - 2027-01-01
 
 ### Changed

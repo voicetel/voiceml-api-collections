@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: VoiceML — Twilio-compatible REST API
-  version: "0.9.24"
+  version: "0.9.25"
   summary: Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform
   description: |
     VoiceML exposes a Twilio-compatible REST + TwiML surface covering
@@ -3475,7 +3475,7 @@ components:
         pre_webhook_url:  { type: [string, "null"]}
         post_webhook_url: { type: [string, "null"]}
         filters:          { type: [array, "null"], items: { type: string } }
-        method:           { type: string, enum: [GET, POST] }
+        method:           { type: [string, "null"], enum: [GET, POST, null] }
         url:              { type: [string, "null"], format: uri }
 
     # ===== Assistants v1 (assistants.twilio.com/v1) — #421 Phase 5 ==========
